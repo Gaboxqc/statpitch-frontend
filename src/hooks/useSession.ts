@@ -5,8 +5,8 @@ import { useAdminLogout, useAdminSession } from './useAdminSession'
 /**
  * Whether *anybody* is signed in, across both identities.
  *
- * The customer and admin sessions stay separate for entitlement — an admin
- * session opens no paid route, and a subscription opens no admin one — but the
+ * A subscription opens no admin route. An admin session does open every
+ * paid one: the API reads it as Elite, the same as the owner's master key. The
  * chrome has one question to answer, "is this browser signed in?", and an admin
  * who was told "Sign in" while holding a live session could do nothing with it.
  */
