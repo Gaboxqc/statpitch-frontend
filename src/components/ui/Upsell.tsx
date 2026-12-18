@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { useAccount } from '../../hooks/useAccount'
+import { useSession } from '../../hooks/useSession'
 
 /**
  * `panel` replaces a block that would otherwise be empty and carries the copy;
@@ -31,7 +31,7 @@ type UpsellProps = { className?: string } & (
  */
 function Upsell(props: UpsellProps) {
   const { className = '' } = props
-  const { isSignedIn, loading } = useAccount()
+  const { isSignedIn, loading } = useSession()
 
   /**
    * Which action is right depends on who is asking, so nothing is offered

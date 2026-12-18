@@ -2,6 +2,7 @@ import { FilterIcon } from '../../assets/icons/index'
 import { Link } from 'react-router'
 import { useCompetitionScope, useFixtures, useWindow } from '../../hooks/queries'
 import { useAccount } from '../../hooks/useAccount'
+import { useAdminSession } from '../../hooks/useAdminSession'
 import { CONFIDENCE_TIERS, DAYS, useFixtureFilters } from '../../hooks/useFixtureFilters'
 import { countByDay } from '../../utils/filterFixtures'
 import { BASES, BASIS_DETAIL } from '../../constants/bases'
@@ -55,7 +56,11 @@ function Pill({
 }
 
 function FiltersBar() {
-  const { isPro, loading: accountLoading } = useAccount()
+  const customer = useAccount()
+  const admin = useAdminSession()
+  // The API reads an admin session as Elite, so the admin sees what Pro sees.
+  const isPro = customer.isPro || admin.isAdmin
+  const accountLoading = customer.loading || admin.loading
   const { filters, setFilters } = useFixtureFilters()
   const { window } = useWindow()
   // Same query key as the list below, so this reads from cache rather than refetching.

@@ -15,9 +15,7 @@ const ASSETS = 'https://assets.gabrielmayorga.dev/statpitch'
 
 const HOME = {
   name: 'FC Barcelona',
-  // Not in any payload this page can read today; the crest falls back to the
-  // club's initials until the asset's address is filled in here.
-  crest: null as string | null,
+  crest: `${ASSETS}/crests/barcelona/9987e9acd8f542f7-512.webp`,
 }
 const AWAY = {
   name: 'Internazionale',

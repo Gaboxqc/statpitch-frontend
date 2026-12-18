@@ -3,7 +3,9 @@ import { screen } from '@testing-library/react'
 import Upsell from './Upsell'
 import { renderWithQuery } from '../../test/renderWithQuery'
 import * as accounts from '../../services/accounts'
+import * as admin from '../../services/admin'
 import type { Account } from '../../types/account'
+import type { AdminUser } from '../../types/admin'
 
 const FREE: Account = {
   email: 'reader@example.com',
@@ -13,6 +15,12 @@ const FREE: Account = {
   email_verified: false,
   last_login_at: null,
   csrf_token: 'issued-token',
+}
+
+const ADMIN: AdminUser = {
+  username: 'gabox',
+  last_login_at: null,
+  csrf_token: 'admin-token',
 }
 
 afterEach(() => vi.restoreAllMocks())
@@ -66,5 +74,16 @@ describe('Upsell', () => {
 
     expect(screen.getByText('Locked')).toBeInTheDocument()
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  // An admin is signed in, and the API reads the session as Elite. Telling
+  // them to sign up was the bug.
+  it('never asks a signed-in admin to sign up', async () => {
+    vi.spyOn(accounts, 'getMe').mockResolvedValue(null)
+    vi.spyOn(admin, 'getAdmin').mockResolvedValue(ADMIN)
+    renderWithQuery(<Upsell variant={'inline'} />)
+
+    expect(await screen.findByRole('link', { name: /see plans/i })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /sign up free/i })).not.toBeInTheDocument()
   })
 })

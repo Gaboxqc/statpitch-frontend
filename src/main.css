@@ -14,7 +14,8 @@
      bands used to run to 1265px while every card sat at 843, so nothing lined up
      with anything. 64rem holds the widest thing that has to stay on one line —
      the filter row measures 932px intrinsic — and still leaves the ledger table
-     room for its eight columns without a horizontal scrollbar. */
+     room for its eight columns without a horizontal scrollbar. It grows to 84rem
+     on wide screens so a 1440px+ display is not two-fifths empty margin. */
   --measure: 64rem;
 
   /* Two radii, and the aliases collapse onto them so a stray `rounded-sm` cannot
@@ -102,6 +103,12 @@
    page bodies, and the inner row of a full-bleed band — so a card edge and a
    filter pill line up on the same axis. Full bleed is then a deliberate choice
    about the band's background, not an accident of a wider wrapper. */
+@media (min-width: 90rem) {
+  :root {
+    --measure: 84rem;
+  }
+}
+
 @utility measure {
   width: 100%;
   max-width: var(--measure);
