@@ -128,7 +128,7 @@ function PricingPage() {
         <ExpandableCard
           title={'Is this available for in-play / live predictions?'}
           description={
-            'Live in-play predictions are on the roadmap for Q3 2026. Pro and Elite subscribers will get early access when the feature launches.'
+            'Live in-play predictions are on the roadmap, without a date yet. Pro and Elite subscribers will get early access when the feature launches.'
           }
         />
       </div>
@@ -149,12 +149,12 @@ function PricingPage() {
               : 'Start free — no card needed. Upgrade when the edge speaks for itself.'}
           </p>
           <Link
-            to={isSignedIn ? '/account' : '/login'}
+            to={isSignedIn ? '/account' : '/login?new=1'}
             className={'p-3 bg-primary text-background rounded-md flex items-center gap-2 my-4'}
           >
             <BrainIcon className={'h-4 w-4 text-background'} />
             <span className={'text-sm font-semibold'}>
-              {isSignedIn ? 'Go to your account' : 'Start free trial'}
+              {isSignedIn ? 'Go to your account' : 'Create a free account'}
             </span>
           </Link>
         </div>

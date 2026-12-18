@@ -3,12 +3,17 @@ import { Link } from 'react-router'
 import { LogoIcon } from '../../assets/icons/index'
 import { BRAND, DISCLAIMER } from '../../constants/content'
 import { useCompetitionScope } from '../../hooks/queries'
+import { useAccount } from '../../hooks/useAccount'
+import { useSession } from '../../hooks/useSession'
 
-const LINKS = [
-  { to: '/', label: 'How it works' },
+/** The same split as the navbar: the app for somebody signed in, the pitch for a visitor. */
+const SIGNED_IN = [
   { to: '/predictions', label: 'Predictions' },
   { to: '/bets', label: 'Today\u2019s picks' },
   { to: '/track-record', label: 'Track record' },
+]
+const SIGNED_OUT = [
+  { to: '/', label: 'How it works' },
   { to: '/pricing', label: 'Pricing' },
   { to: '/login', label: 'Sign in' },
 ]
@@ -23,13 +28,26 @@ function Footer() {
   const [isOpened, setIsOpened] = useState(false)
   const detailId = useId()
   const { counts } = useCompetitionScope()
+  const { isSignedIn, isCustomer, loading } = useSession()
+  const { tier } = useAccount()
+  const links = loading
+    ? []
+    : isSignedIn
+      ? // Elite has nothing above it, so no price list to send them to.
+        isCustomer && tier !== 'elite'
+        ? [...SIGNED_IN, { to: '/pricing', label: 'Upgrade' }]
+        : SIGNED_IN
+      : SIGNED_OUT
 
   return (
     <footer className={'bg-card text-ink mt-24 border-t border-line'}>
       <div className={'measure flex flex-col gap-10 py-14'}>
         <div className={'grid gap-8 sm:grid-cols-2 lg:grid-cols-3'}>
           <div className={'flex flex-col gap-3'}>
-            <Link to={'/'} className={'flex w-fit items-center gap-2 font-semibold tracking-tight'}>
+            <Link
+              to={isSignedIn ? '/predictions' : '/'}
+              className={'flex w-fit items-center gap-2 font-semibold tracking-tight'}
+            >
               <LogoIcon className={'h-5 w-5 text-primary'} />
               <span>
                 Stat<span className={'text-primary'}>Pitch</span>
@@ -43,7 +61,7 @@ function Footer() {
           <nav className={'flex flex-col gap-2'} aria-label={'Footer'}>
             <p className={'eyebrow text-ink-subtle'}>Product</p>
             <ul className={'flex flex-col gap-2 text-sm'}>
-              {LINKS.map((link) => (
+              {links.map((link) => (
                 <li key={link.to}>
                   <Link to={link.to} className={'text-ink-muted transition-colors hover:text-ink'}>
                     {link.label}

@@ -117,6 +117,44 @@ describe('Navbar', () => {
     expect(await screen.findAllByRole('link', { name: 'Admin' })).not.toHaveLength(0)
   })
 
+  /**
+   * A live admin session used to leave the chrome saying "Sign in", with a form
+   * that could not take a username. The admin is signed in, and says so.
+   */
+  it('treats an admin session as signed in', async () => {
+    vi.spyOn(accounts, 'getMe').mockResolvedValue(null)
+    vi.spyOn(admin, 'getAdmin').mockResolvedValue(ADMIN)
+    renderWithQuery(<Navbar />)
+
+    expect(await screen.findByRole('link', { name: 'gabox' })).toHaveAttribute('href', '/admin')
+    expect(screen.getAllByRole('button', { name: /sign out/i })).not.toHaveLength(0)
+    expect(screen.queryByRole('link', { name: /sign in/i })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Predictions' })).not.toHaveLength(0)
+  })
+
+  it('shows a visitor the home page and pricing, not the app', async () => {
+    vi.spyOn(accounts, 'getMe').mockResolvedValue(null)
+    noAdmin()
+    renderWithQuery(<Navbar />)
+
+    expect(await screen.findAllByRole('link', { name: 'Pricing' })).not.toHaveLength(0)
+    expect(screen.queryByRole('link', { name: 'Predictions' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /today’s picks/i })).not.toBeInTheDocument()
+  })
+
+  it('signs out of both sessions when both are open', async () => {
+    vi.spyOn(accounts, 'getMe').mockResolvedValue(PRO)
+    vi.spyOn(admin, 'getAdmin').mockResolvedValue(ADMIN)
+    const customer = vi.spyOn(accounts, 'logout').mockResolvedValue(null)
+    const adminOut = vi.spyOn(admin, 'adminLogout').mockResolvedValue(null)
+    renderWithQuery(<Navbar />)
+
+    await user.click((await screen.findAllByRole('button', { name: /sign out/i }))[0])
+
+    await waitFor(() => expect(customer).toHaveBeenCalledTimes(1))
+    expect(adminOut).toHaveBeenCalledTimes(1)
+  })
+
   it('signs out on request', async () => {
     vi.spyOn(accounts, 'getMe').mockResolvedValue(PRO)
     noAdmin()

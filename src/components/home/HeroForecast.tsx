@@ -1,26 +1,40 @@
 import { useEffect, useState } from 'react'
 import { ThunderIcon } from '../../assets/icons/index'
+import TeamCrest from '../ui/TeamCrest'
 
 /**
  * The hero's one orchestrated moment: a forecast assembling itself the way the
  * model builds it — probabilities first, then the scorelines behind them, then
  * the price check that decides whether anything is staked.
  *
- * Every figure is taken from a real fixture payload (the one the test fixtures
- * are modelled on), so the slip never shows a number the product could not.
- * It is labelled as an example because it is one: nothing here is live.
+ * An illustrative fixture, labelled as one: the figures are written to be
+ * plausible and internally consistent, not taken from a live payload. The
+ * crests are the real ones the API serves.
  */
+const ASSETS = 'https://assets.gabrielmayorga.dev/statpitch'
+
+const HOME = {
+  name: 'FC Barcelona',
+  // Not in any payload this page can read today; the crest falls back to the
+  // club's initials until the asset's address is filled in here.
+  crest: null as string | null,
+}
+const AWAY = {
+  name: 'Internazionale',
+  crest: `${ASSETS}/crests/inter-milan/4d01b36b72abfe2f-512.webp`,
+}
+
 const SPLIT = [
-  { label: 'Home', value: 72.8, bar: 'bg-primary', ink: 'text-primary' },
-  { label: 'Draw', value: 17.4, bar: 'bg-line-strong', ink: 'text-ink' },
-  { label: 'Away', value: 9.8, bar: 'bg-chart-2', ink: 'text-chart-2' },
+  { label: 'Home', value: 48.6, bar: 'bg-primary', ink: 'text-primary' },
+  { label: 'Draw', value: 24.9, bar: 'bg-line-strong', ink: 'text-ink' },
+  { label: 'Away', value: 26.5, bar: 'bg-chart-2', ink: 'text-chart-2' },
 ]
 
 const SCORES = [
-  { score: '2–0', p: 12.1 },
-  { score: '1–0', p: 9.7 },
-  { score: '3–0', p: 9.6 },
-  { score: '2–1', p: 9.3 },
+  { score: '1–1', p: 11.6 },
+  { score: '2–1', p: 10.2 },
+  { score: '1–0', p: 8.7 },
+  { score: '2–0', p: 7.4 },
 ]
 
 const COUNT_MS = 1100
@@ -108,24 +122,26 @@ function HeroForecast() {
             Example forecast
           </span>
           <span>
-            LALIGA · <span className={'numeric'}>19:00</span>
+            Champions League · <span className={'numeric'}>21:00</span>
           </span>
         </div>
 
-        <div className={'mt-5 grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1'}>
-          <p className={'text-lg font-semibold tracking-tight'}>Atlético de Madrid</p>
-          <Figure
-            value={SPLIT[0].value}
-            delay={300}
-            className={'text-lg font-semibold text-primary'}
-          />
-          <p className={'text-lg font-semibold tracking-tight text-ink-muted'}>Málaga</p>
-          <Figure
-            value={SPLIT[2].value}
-            delay={300}
-            className={'text-lg font-semibold text-chart-2'}
-          />
-        </div>
+        <ul className={'mt-5 flex flex-col gap-3'}>
+          {[
+            { team: HOME, part: SPLIT[0], ink: 'text-ink' },
+            { team: AWAY, part: SPLIT[2], ink: 'text-ink-muted' },
+          ].map(({ team, part, ink }) => (
+            <li key={team.name} className={'flex items-center gap-3'}>
+              <TeamCrest name={team.name} url={team.crest} className={'h-9 w-9'} />
+              <p className={`flex-1 text-lg font-semibold tracking-tight ${ink}`}>{team.name}</p>
+              <Figure
+                value={part.value}
+                delay={300}
+                className={`text-lg font-semibold ${part.ink}`}
+              />
+            </li>
+          ))}
+        </ul>
 
         <div className={'mt-5 flex h-2 w-full gap-0.5 overflow-hidden rounded-full'} aria-hidden>
           {SPLIT.map((part, i) => (
@@ -176,13 +192,13 @@ function HeroForecast() {
             <div>
               <p className={'text-sm font-medium'}>Value pick: home win</p>
               <p className={'text-xs text-ink-subtle'}>
-                Best price <span className={'numeric text-ink-muted'}>1.75</span>, benchmark{' '}
-                <span className={'numeric text-ink-muted'}>1.68</span>
+                Best price <span className={'numeric text-ink-muted'}>2.18</span>, benchmark{' '}
+                <span className={'numeric text-ink-muted'}>2.12</span>
               </p>
             </div>
           </div>
           <div className={'text-right'}>
-            <p className={'numeric text-sm font-semibold text-primary'}>+0.46%</p>
+            <p className={'numeric text-sm font-semibold text-primary'}>+0.62%</p>
             <p className={'text-2xs text-ink-subtle'}>edge</p>
           </div>
         </div>
