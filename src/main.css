@@ -3,12 +3,11 @@
 @import './theme.css';
 
 @theme {
-  /* JetBrains Mono is the interface face, prose included: a deliberate house
-     style for a numbers product. With one family doing every job, hierarchy has
-     to come from the size and weight ramp below rather than from a face change.
-     The two names are kept apart on purpose — --font-mono is what a figure asks
-     for, so figures stay mono if the interface face is ever reconsidered. */
-  --font-sans: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* Schibsted Grotesk is the interface face: a newsroom grotesk with a sports
+     desk's directness, set tight at display sizes. JetBrains Mono is kept for
+     figures alone — --font-mono is what a figure asks for, so odds and
+     probabilities stay tabular and the two faces never blur into one. */
+  --font-sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   /* One content column, and the chrome respects it too. The summary and filter
@@ -21,12 +20,12 @@
   /* Two radii, and the aliases collapse onto them so a stray `rounded-sm` cannot
      invent a third. There were four in use (4px x77, 6px x9, 8px x3, 12px x1)
      doing two jobs. 6px is a control; 12px is a surface. */
-  --radius-xs: 0.375rem;
-  --radius-sm: 0.375rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 0.75rem;
+  --radius-xs: 0.5rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
 
   /* One ramp. The old scale had everything at 12/14/16 and then jumped
      straight to 24/42/60, so there was no step between "label" and "hero".
@@ -89,14 +88,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The small capitalised label that titles a block. One definition, so the
-   fifteen hand-rolled variants of it stop drifting apart. */
+/* The small label that titles a block. Sentence case and a touch of weight
+   rather than tracked capitals: it names the block, it does not shout over it.
+   One definition, so the hand-rolled variants of it stop drifting apart. */
 @utility eyebrow {
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   line-height: 1.45;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 
 /* The content column. Everything that carries content sits in one of these —
@@ -108,4 +107,85 @@
   max-width: var(--measure);
   margin-inline: auto;
   padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+/* Motion. One vocabulary for the whole app, so nothing invents its own easing:
+   things arrive (rise), fill (grow), or draw (line). All of it switches off for
+   readers who ask for less motion — see the base rule at the end. */
+@theme {
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-rise: rise 0.6s var(--ease-out-soft) both;
+  --animate-grow: grow 0.9s var(--ease-out-soft) both;
+  --animate-draw: draw 1.6s var(--ease-out-soft) both;
+  --animate-fade: fade 0.4s ease-out both;
+  --animate-ring: ring 1.2s var(--ease-out-soft) both;
+  --animate-wipe: wipe 1.4s var(--ease-out-soft) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  /* The arc starts empty: --ring-from is the circumference, set inline. */
+  @keyframes ring {
+    from {
+      stroke-dashoffset: var(--ring-from);
+    }
+  }
+  @keyframes wipe {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+}
+
+/* A bar that fills from its own start rather than from its middle. */
+@utility origin-start {
+  transform-origin: left center;
+}
+
+/* Staggering without a class per index: set --delay inline. */
+@utility delay-var {
+  animation-delay: var(--delay, 0ms);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }

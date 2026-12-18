@@ -5,7 +5,9 @@ import { BRAND, DISCLAIMER } from '../../constants/content'
 import { useCompetitionScope } from '../../hooks/queries'
 
 const LINKS = [
-  { to: '/', label: 'Predictions' },
+  { to: '/', label: 'How it works' },
+  { to: '/predictions', label: 'Predictions' },
+  { to: '/bets', label: 'Today\u2019s picks' },
   { to: '/track-record', label: 'Track record' },
   { to: '/pricing', label: 'Pricing' },
   { to: '/login', label: 'Sign in' },
@@ -23,27 +25,27 @@ function Footer() {
   const { counts } = useCompetitionScope()
 
   return (
-    <footer className={'bg-background text-ink mt-24 border-t border-line'}>
-      <div className={'measure flex flex-col gap-8 py-10'}>
+    <footer className={'bg-card text-ink mt-24 border-t border-line'}>
+      <div className={'measure flex flex-col gap-10 py-14'}>
         <div className={'grid gap-8 sm:grid-cols-2 lg:grid-cols-3'}>
-          <div className={'flex flex-col gap-2'}>
+          <div className={'flex flex-col gap-3'}>
             <Link to={'/'} className={'flex w-fit items-center gap-2 font-semibold tracking-tight'}>
               <LogoIcon className={'h-5 w-5 text-primary'} />
               <span>
                 Stat<span className={'text-primary'}>Pitch</span>
               </span>
             </Link>
-            <p className={'text-xs text-ink-subtle'}>
+            <p className={'max-w-xs text-sm text-ink-subtle'}>
               Calibrated probabilities for every fixture, priced against the market.
             </p>
           </div>
 
           <nav className={'flex flex-col gap-2'} aria-label={'Footer'}>
             <p className={'eyebrow text-ink-subtle'}>Product</p>
-            <ul className={'flex flex-col gap-1.5 text-xs'}>
+            <ul className={'flex flex-col gap-2 text-sm'}>
               {LINKS.map((link) => (
                 <li key={link.to}>
-                  <Link to={link.to} className={'text-ink-muted hover:text-ink'}>
+                  <Link to={link.to} className={'text-ink-muted transition-colors hover:text-ink'}>
                     {link.label}
                   </Link>
                 </li>
@@ -53,7 +55,7 @@ function Footer() {
 
           <div className={'flex flex-col gap-2'}>
             <p className={'eyebrow text-ink-subtle'}>Coverage</p>
-            <p className={'text-xs text-ink-muted'}>
+            <p className={'text-sm text-ink-muted'}>
               <span className={'numeric text-ink'}>{counts.total}</span> competitions, of which{' '}
               <span className={'numeric text-ink'}>{counts.priced}</span> are priced against a
               bookmaker market and <span className={'numeric text-ink'}>{counts.stakeable}</span>{' '}

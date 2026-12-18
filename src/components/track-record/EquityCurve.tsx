@@ -137,7 +137,10 @@ function EquityCurve({ bets }: { bets: SettledBet[] }) {
 
           {series.map((entry) => (
             <g key={entry.basis}>
+              {/* Wiped in left to right, the way the record was written. A
+                  dash-offset draw would fight the dashed rule series. */}
               <polyline
+                className={'animate-wipe'}
                 fill={'none'}
                 stroke={SERIES_STYLE[entry.basis].stroke}
                 strokeWidth={2}

@@ -56,7 +56,7 @@ function FixtureDetail({ fixture, isOpened, id }: FixtureDetailProps) {
   const full = hasFullDetail(fixture) ? fixture : null
 
   return (
-    <div id={id} className={`flex-col gap-8 w-full ${isOpened ? 'flex' : 'hidden'}`}>
+    <div id={id} className={`flex-col gap-8 w-full ${isOpened ? 'flex animate-rise' : 'hidden'}`}>
       {fixture.home_score !== null && (
         <div className={'mt-8'}>
           <FinalScore fixture={fixture} variant={'full'} />
