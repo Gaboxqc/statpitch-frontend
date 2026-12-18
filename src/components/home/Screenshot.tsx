@@ -3,6 +3,7 @@
  * an address, enough to say "this is the product" without dressing it up.
  */
 interface ScreenshotProps {
+  /** A URL from an asset import, already carrying the base path and content hash. */
   src: string
   alt: string
   path: string
@@ -11,8 +12,6 @@ interface ScreenshotProps {
   className?: string
   eager?: boolean
 }
-
-const asset = (name: string) => `${import.meta.env.BASE_URL}screens/${name}`
 
 function Screenshot({ src, alt, path, width, height, className = '', eager }: ScreenshotProps) {
   return (
@@ -28,7 +27,7 @@ function Screenshot({ src, alt, path, width, height, className = '', eager }: Sc
         <span className={'truncate text-xs text-ink-subtle'}>statpitch{path}</span>
       </div>
       <img
-        src={asset(src)}
+        src={src}
         alt={alt}
         width={width}
         height={height}
