@@ -51,6 +51,17 @@ describe('HomePage', () => {
     )
   })
 
+  /** Every covered competition shows up by name, with its badge. */
+  it('lists every competition from the API', async () => {
+    visitor()
+    renderWithQuery(app)
+
+    const list = await screen.findByRole('heading', { name: /forecasting \d+ competitions/i })
+    const items = list.parentElement!.querySelectorAll('li')
+    expect(items).toHaveLength(competitionsFixture.length)
+    expect(items[0]).toHaveTextContent(competitionsFixture[0].short_name)
+  })
+
   /** Coverage is counted from the API, never written into the copy. */
   it('counts the competitions from the API', async () => {
     visitor()

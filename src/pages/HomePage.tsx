@@ -1,5 +1,6 @@
 import { Link, Navigate } from 'react-router'
 import { BrainIcon, CheckIcon, TargetIcon } from '../assets/icons/index'
+import CompetitionStrip from '../components/home/CompetitionStrip'
 import HeroForecast from '../components/home/HeroForecast'
 import HowItWorks from '../components/home/HowItWorks'
 import Screenshot from '../components/home/Screenshot'
@@ -86,6 +87,8 @@ function HomePage() {
           <HeroForecast />
         </div>
       </section>
+
+      <CompetitionStrip />
 
       {/* The product, whole */}
       <section aria-label={'The predictions page'} className={'measure pb-28'}>
