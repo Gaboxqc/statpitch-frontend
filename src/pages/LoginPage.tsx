@@ -2,7 +2,9 @@ import { useEffect, useId, useState } from 'react'
 import { BrainIcon, GithubIcon, GoogleIcon, LogoIcon } from '../assets/icons/index'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
-import { useAccount, useLogin, useRegister } from '../hooks/useAccount'
+import { useLogin, useRegister } from '../hooks/useAccount'
+import { useAdminLogin } from '../hooks/useAdminSession'
+import { useSession } from '../hooks/useSession'
 import { describeError } from '../services/api'
 import { MIN_PASSWORD_LENGTH } from '../types/account'
 import LiveRoi from '../components/track-record/LiveRoi'
@@ -18,15 +20,23 @@ function LoginPage() {
     setLocalError(null)
     signIn.reset()
     signUp.reset()
+    adminSignIn.reset()
     setSearchParams(next ? { new: '1' } : {}, { replace: true })
   }
   useDocumentTitle(isNewAccount ? 'Create account' : 'Sign in')
 
   const navigate = useNavigate()
-  const { isSignedIn } = useAccount()
+  const { isSignedIn } = useSession()
   const signIn = useLogin()
   const signUp = useRegister()
-  const submitting = isNewAccount ? signUp : signIn
+  const adminSignIn = useAdminLogin()
+
+  // Where to go once signed in: the page that sent the reader here, if it is
+  // one of ours, otherwise the predictions. Only an in-app path is honoured, so
+  // the parameter cannot be used to bounce somebody off-site.
+  const requested = searchParams.get('next')
+  const next =
+    requested?.startsWith('/') && !requested.startsWith('//') ? requested : '/predictions'
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -38,8 +48,16 @@ function LoginPage() {
   // Nothing here applies to somebody who already has a session — including
   // arriving back on this route with the back button after signing in.
   useEffect(() => {
-    if (isSignedIn) void navigate('/predictions', { replace: true })
-  }, [isSignedIn, navigate])
+    if (isSignedIn) void navigate(next, { replace: true })
+  }, [isSignedIn, navigate, next])
+
+  /**
+   * The administrator signs in by username, customers by email, and both use
+   * this form: anything without an @ is an admin username. Creating an account
+   * is customers only, so that side still asks for an email.
+   */
+  const isAdminLogin = !isNewAccount && email.trim() !== '' && !email.includes('@')
+  const submitting = isNewAccount ? signUp : isAdminLogin ? adminSignIn : signIn
 
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -52,18 +70,30 @@ function LoginPage() {
       return
     }
 
-    submitting.mutate(
+    if (isAdminLogin) {
+      adminSignIn.mutate(
+        { username: email.trim(), password },
+        { onSuccess: () => void navigate(requested ? next : '/admin', { replace: true }) },
+      )
+      return
+    }
+
+    ;(isNewAccount ? signUp : signIn).mutate(
       { email, password },
-      { onSuccess: () => void navigate('/predictions', { replace: true }) },
+      { onSuccess: () => void navigate(next, { replace: true }) },
     )
   }
 
   const error = localError ?? (submitting.error !== null ? describeError(submitting.error) : null)
 
   return (
-    <div className={'flex items-center w-full'}>
-      <div className={'border-r border-line bg-card min-h-screen w-2/6 hidden lg:block'}>
-        <div className={'p-8 flex flex-col justify-between h-full'}>
+    <div className={'flex min-h-screen w-full'}>
+      {/* Pitch at the top, fine print at the bottom. The column is a flex box
+          the full height of the screen, so the two ends actually reach the two
+          ends; `h-full` on a child of a min-height parent resolved to nothing
+          and stacked everything at the top. */}
+      <div className={'hidden min-h-screen w-2/6 border-r border-line bg-card lg:flex'}>
+        <div className={'flex w-full flex-col gap-12 p-10'}>
           <Link
             to={'/'}
             className={'items-center font-semibold gap-2 hidden lg:flex tracking-tight'}
@@ -74,7 +104,7 @@ function LoginPage() {
             </p>
           </Link>
 
-          <div>
+          <div className={'flex flex-col'}>
             <p className={'text-xl'}>ML-powered predictions.</p>
             <p className={'text-xl text-primary'}>Edge that compounds.</p>
             <p className={'text-sm text-ink-subtle mt-4'}>
@@ -84,7 +114,7 @@ function LoginPage() {
             <LiveRoi className={'mt-6'} />
           </div>
 
-          <div className={'flex flex-col gap-4 border-t border-line pt-12'}>
+          <div className={'mt-auto flex flex-col gap-4 border-t border-line pt-8'}>
             <p className={'text-sm text-ink-subtle'}>
               Every selection is logged with the price it was taken at and settled against the final
               result, so the ROI we publish is measured rather than promotional.
@@ -140,7 +170,7 @@ function LoginPage() {
             </h1>
             <p className={'text-sm text-ink-subtle'}>
               {isNewAccount
-                ? '14-day free trial. No credit card required.'
+                ? 'Free to start, no card needed. Ask for a 14-day Pro trial from your account.'
                 : 'Sign in to access your predictions dashboard'}
             </p>
           </div>
@@ -155,13 +185,16 @@ function LoginPage() {
             <div className={'flex flex-col gap-4'}>
               <div className={'flex flex-col gap-1'}>
                 <label htmlFor='email' className={'eyebrow text-ink-subtle'}>
-                  Email
+                  {isNewAccount ? 'Email' : 'Email or username'}
                 </label>
                 <input
                   id='email'
                   name='email'
-                  type='email'
-                  autoComplete='email'
+                  type={isNewAccount ? 'email' : 'text'}
+                  inputMode={'email'}
+                  autoCapitalize={'none'}
+                  spellCheck={false}
+                  autoComplete={isNewAccount ? 'email' : 'username'}
                   required
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}

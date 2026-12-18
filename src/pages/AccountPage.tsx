@@ -223,13 +223,19 @@ function AccountPage() {
       </div>
     )
 
-  // The route is only reachable from signed-in chrome, but a bookmark is not.
+  // The route lets the admin through too, and the admin has no plan: plans
+  // belong to customer accounts, which the admin manages from the panel.
   if (!account)
     return (
       <div className={'measure flex flex-col gap-4 pt-10 pb-24'}>
         <h1 className={'text-xl font-semibold text-ink'}>Account</h1>
         <p className={'text-sm text-ink-muted'}>
-          <Link to={'/login'}>Sign in</Link> to see your plan.
+          You are signed in as the administrator, which has no StatPitch plan of its own. Customer
+          plans are managed from the{' '}
+          <Link to={'/admin'} className={'text-primary underline'}>
+            admin panel
+          </Link>
+          .
         </p>
       </div>
     )

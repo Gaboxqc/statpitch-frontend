@@ -1,17 +1,22 @@
 import { LogoIcon, MenuIcon, CloseIcon } from '../../assets/icons/index'
 import { useId, useState } from 'react'
-import { Link, NavLink } from 'react-router'
-import { useAccount, useLogout } from '../../hooks/useAccount'
+import { Link, NavLink, useNavigate } from 'react-router'
+import { useAccount } from '../../hooks/useAccount'
 import { useAdminSession } from '../../hooks/useAdminSession'
+import { useSession, useSignOutEverywhere } from '../../hooks/useSession'
 import { TIER_LABELS } from '../../constants/tiers'
 
-/** The four places a reader goes, in the order they are likely to go there. */
-const PRIMARY = [
-  { to: '/', label: 'Home', end: true },
+/**
+ * The app's pages are for somebody signed in; a visitor has the home page,
+ * which explains them, and pricing. Offering a visitor a link to a page that
+ * only sends them to sign in would be a detour dressed as a destination.
+ */
+const SIGNED_IN = [
   { to: '/predictions', label: 'Predictions', end: false },
   { to: '/bets', label: 'Today\u2019s picks', end: false },
   { to: '/track-record', label: 'Track record', end: false },
 ]
+const SIGNED_OUT = [{ to: '/', label: 'Home', end: true }]
 
 const pill = 'rounded-full px-3 py-1.5 text-sm transition-colors duration-200'
 const pillOn = 'bg-secondary text-ink'
@@ -20,16 +25,26 @@ const pillOff = 'text-ink-muted hover:text-ink'
 function Navbar() {
   const [isOpened, setIsOpened] = useState(false)
   const menuId = useId()
-  const { account, tier, isSignedIn, loading } = useAccount()
+  const { account, tier } = useAccount()
+  const { isSignedIn, isCustomer, loading } = useSession()
+  const { admin } = useAdminSession()
   /**
    * One `/auth/me` per session decides whether the administration entry exists
    * at all. It is asked unconditionally because the alternative is an admin who
    * cannot reach `/admin` without typing it — and the answer for everybody else
    * is a single fast 401 that reads as "no", not as a failure.
    */
-  const { isAdmin } = useAdminSession()
-  const signOut = useLogout()
+  const isAdmin = admin !== null
+  const navigate = useNavigate()
+  const signOutEverywhere = useSignOutEverywhere()
+  const signOut = {
+    isPending: signOutEverywhere.isPending,
+    mutate: () => signOutEverywhere.mutate(undefined, { onSuccess: () => void navigate('/') }),
+  }
   const close = () => setIsOpened(false)
+  // Nothing is listed until both sessions settle, for the same reason the
+  // sign-in controls wait: the wrong set would flash at somebody signed in.
+  const primary = loading ? [] : isSignedIn ? SIGNED_IN : SIGNED_OUT
 
   return (
     <header
@@ -40,7 +55,7 @@ function Navbar() {
       <nav className={'measure flex flex-col'}>
         <div className={'flex h-14 items-center justify-between gap-4 text-ink'}>
           <Link
-            to={'/'}
+            to={isSignedIn ? '/predictions' : '/'}
             className={'flex items-center gap-2 text-lg font-bold tracking-tight'}
             onClick={close}
           >
@@ -51,7 +66,7 @@ function Navbar() {
           </Link>
 
           <div className={'hidden items-center gap-1 md:flex'}>
-            {PRIMARY.map((item) => (
+            {primary.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -65,7 +80,7 @@ function Navbar() {
                 are choosing whether to move up, and Elite has nowhere to move
                 up to — so it gets no entry rather than an invitation that
                 cannot be accepted. */}
-            {!isSignedIn && (
+            {!loading && !isSignedIn && (
               <NavLink
                 to={'/pricing'}
                 className={({ isActive }) => `${pill} ${isActive ? pillOn : pillOff}`}
@@ -73,7 +88,7 @@ function Navbar() {
                 Pricing
               </NavLink>
             )}
-            {isSignedIn && tier !== 'elite' && (
+            {isCustomer && tier !== 'elite' && (
               <NavLink
                 to={'/pricing'}
                 className={({ isActive }) =>
@@ -106,7 +121,21 @@ function Navbar() {
                 Sign in
               </Link>
             )}
-            {isSignedIn && (
+            {/* An admin with no customer session is named by username and taken
+                to the panel; a customer is named by tier and taken to the account. */}
+            {!isCustomer && isAdmin && (
+              <NavLink
+                to={'/admin'}
+                end
+                className={
+                  'hidden items-center gap-2 rounded-full border border-line px-3 py-1 text-sm text-ink-muted transition-colors hover:border-line-strong hover:text-ink md:inline-flex'
+                }
+              >
+                <span aria-hidden className={'h-1.5 w-1.5 rounded-full bg-chart-3'} />
+                {admin.username}
+              </NavLink>
+            )}
+            {isCustomer && (
               <NavLink
                 to={'/account'}
                 title={account?.email}
@@ -163,7 +192,7 @@ function Navbar() {
           id={menuId}
           className={`animate-fade flex-col gap-1 pb-4 text-sm md:hidden ${isOpened ? 'flex' : 'hidden'}`}
         >
-          {PRIMARY.map((item) => (
+          {primary.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -176,18 +205,18 @@ function Navbar() {
               {item.label}
             </NavLink>
           ))}
-          {(!isSignedIn || tier !== 'elite') && (
+          {!loading && (isCustomer ? tier !== 'elite' : !isSignedIn) && (
             <NavLink
               to={'/pricing'}
               className={({ isActive }) =>
-                `w-full rounded-md px-3 py-2 ${isActive ? 'bg-secondary text-ink' : isSignedIn ? 'text-primary' : 'text-ink-muted'}`
+                `w-full rounded-md px-3 py-2 ${isActive ? 'bg-secondary text-ink' : isCustomer ? 'text-primary' : 'text-ink-muted'}`
               }
               onClick={close}
             >
-              {isSignedIn ? 'Upgrade' : 'Pricing'}
+              {isCustomer ? 'Upgrade' : 'Pricing'}
             </NavLink>
           )}
-          {isSignedIn && (
+          {isCustomer && (
             <NavLink
               to={'/account'}
               className={({ isActive }) =>

@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage'
 import PredictionsPage from './pages/PredictionsPage'
 import ErrorBoundary from './components/layout/ErrorBoundary'
 import RouteFallback from './components/ui/RouteFallback'
+import RequireSession from './components/layout/RequireSession'
 
 // The landing page and the predictions are the two front doors, so they stay
 // in the main bundle; the others are split out and fetched on demand.
@@ -46,6 +47,9 @@ const withFallback = (page: React.ReactNode) => (
   <Suspense fallback={<RouteFallback />}>{page}</Suspense>
 )
 
+/** An app page: lazily loaded, and only for somebody signed in. */
+const signedIn = (page: React.ReactNode) => withFallback(<RequireSession>{page}</RequireSession>)
+
 const router = createBrowserRouter(
   [
     {
@@ -53,12 +57,12 @@ const router = createBrowserRouter(
       element: <Layout />,
       children: [
         { index: true, element: <HomePage /> },
-        { path: 'predictions', element: <PredictionsPage /> },
-        { path: 'fixture/:id', element: withFallback(<FixturePage />) },
-        { path: 'track-record', element: withFallback(<TrackRecordPage />) },
-        { path: 'bets', element: withFallback(<BetsPage />) },
+        { path: 'predictions', element: signedIn(<PredictionsPage />) },
+        { path: 'fixture/:id', element: signedIn(<FixturePage />) },
+        { path: 'track-record', element: signedIn(<TrackRecordPage />) },
+        { path: 'bets', element: signedIn(<BetsPage />) },
         { path: 'pricing', element: withFallback(<PricingPage />) },
-        { path: 'account', element: withFallback(<AccountPage />) },
+        { path: 'account', element: signedIn(<AccountPage />) },
         {
           path: 'admin',
           element: withFallback(

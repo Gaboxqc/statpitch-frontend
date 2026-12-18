@@ -240,12 +240,19 @@ describe('API keys', () => {
   })
 })
 
-describe('arriving without a session', () => {
-  it('asks the reader to sign in rather than showing an empty plan', async () => {
+/**
+ * Visitors never reach this page — the route sends them to sign in — but the
+ * administrator does, and has no plan of their own to show.
+ */
+describe('arriving with only an admin session', () => {
+  it('points the administrator at the panel rather than showing an empty plan', async () => {
     signedInAs(null)
     renderWithQuery(<AccountPage />)
 
-    expect(await screen.findByRole('link', { name: /sign in/i })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /admin panel/i })).toHaveAttribute(
+      'href',
+      '/admin',
+    )
     expect(screen.queryByText(/change password/i)).not.toBeInTheDocument()
   })
 })

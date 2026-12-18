@@ -7,6 +7,7 @@ import LoginPage from './LoginPage'
 import { renderWithQuery } from '../test/renderWithQuery'
 import * as accounts from '../services/accounts'
 import * as predictions from '../services/predictions'
+import * as admin from '../services/admin'
 import type { Account } from '../types/account'
 
 const ACCOUNT: Account = {
@@ -22,6 +23,7 @@ const ACCOUNT: Account = {
 /** Signed out, and the marketing ROI panel silenced — neither is under test. */
 function mockAnonymous() {
   vi.spyOn(accounts, 'getMe').mockResolvedValue(null)
+  vi.spyOn(admin, 'getAdmin').mockResolvedValue(null)
   vi.spyOn(predictions, 'getStats').mockRejectedValue(new Error('not for this test'))
 }
 
@@ -70,6 +72,28 @@ describe('LoginPage', () => {
         password: 'a-long-enough-one',
       }),
     )
+  })
+
+  /**
+   * The administrator signs in by username, which an email field refused
+   * outright. Anything without an @ goes to the admin login instead.
+   */
+  it('signs the administrator in by username', async () => {
+    mockAnonymous()
+    const customer = vi.spyOn(accounts, 'login')
+    const adminLogin = vi
+      .spyOn(admin, 'adminLogin')
+      .mockResolvedValue({ username: 'gabox', last_login_at: null, csrf_token: 't' })
+    const { container } = renderWithQuery(<LoginPage />)
+
+    await user.type(screen.getByLabelText(/email or username/i), 'gabox')
+    await user.type(screen.getByLabelText(/password/i), 'a-long-enough-one')
+    await user.click(submit(container, /sign in/i))
+
+    await waitFor(() =>
+      expect(adminLogin).toHaveBeenCalledWith({ username: 'gabox', password: 'a-long-enough-one' }),
+    )
+    expect(customer).not.toHaveBeenCalled()
   })
 
   it('registers instead when that side of the toggle is open', async () => {
