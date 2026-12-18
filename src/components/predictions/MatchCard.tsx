@@ -169,7 +169,7 @@ function MatchCard({
     // Clicking anywhere on the card is a mouse convenience; the chevron below is
     // the real control and carries the keyboard and screen-reader semantics.
     <article
-      className={`flex flex-col gap-3 rounded-lg border bg-card p-4 text-ink text-xs ${SHELL[view.state]}`}
+      className={`flex flex-col gap-3 rounded-lg border bg-card p-4 sm:p-5 text-ink text-xs transition-colors duration-200 hover:border-line-strong ${SHELL[view.state]}`}
       onClick={toggle}
     >
       {/* Five things used to share one line, which at 375px left the league
@@ -248,7 +248,9 @@ function MatchCard({
               toggle()
             }}
           >
-            <ShortArrowIcon className={`h-4 w-4 text-ink-subtle ${isOpened ? 'rotate-180' : ''}`} />
+            <ShortArrowIcon
+              className={`h-4 w-4 text-ink-subtle transition-transform duration-300 ${isOpened ? 'rotate-180' : ''}`}
+            />
           </button>
         </div>
       </div>

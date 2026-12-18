@@ -42,6 +42,8 @@ function DonutChart({ value, size = 56 }: { value: number; size?: number }) {
           strokeDasharray={circ}
           strokeDashoffset={offset}
           strokeLinecap='round'
+          className={'animate-ring'}
+          style={{ '--ring-from': circ } as React.CSSProperties}
         />
       </svg>
       <div className='absolute inset-0 flex items-center justify-center'>

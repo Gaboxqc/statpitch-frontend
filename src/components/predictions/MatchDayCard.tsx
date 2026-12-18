@@ -280,7 +280,9 @@ function MatchDayCard() {
                   the fixture's provenance, so the button opens the same
                   disclosure under a name that matches what is inside it. */}
               <p className={'font-medium'}>{full ? 'Market breakdown' : 'Fixture detail'}</p>
-              <ShortArrowIcon className={`h-4 w-4 ${isOpened ? 'rotate-180' : ''}`} />
+              <ShortArrowIcon
+                className={`h-4 w-4 transition-transform duration-300 ${isOpened ? 'rotate-180' : ''}`}
+              />
             </button>
           </div>
         </div>

@@ -38,7 +38,7 @@ function LoginPage() {
   // Nothing here applies to somebody who already has a session — including
   // arriving back on this route with the back button after signing in.
   useEffect(() => {
-    if (isSignedIn) void navigate('/', { replace: true })
+    if (isSignedIn) void navigate('/predictions', { replace: true })
   }, [isSignedIn, navigate])
 
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -54,7 +54,7 @@ function LoginPage() {
 
     submitting.mutate(
       { email, password },
-      { onSuccess: () => void navigate('/', { replace: true }) },
+      { onSuccess: () => void navigate('/predictions', { replace: true }) },
     )
   }
 

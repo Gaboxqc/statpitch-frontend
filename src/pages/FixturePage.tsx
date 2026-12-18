@@ -122,7 +122,7 @@ function FixturePage() {
   return (
     <div className={'measure flex flex-col gap-8 pt-10 pb-24'}>
       <Link
-        to={'/'}
+        to={'/predictions'}
         className={'flex w-fit items-center gap-2 text-xs text-ink-muted hover:text-ink'}
       >
         <ShortArrowIcon className={'h-4 w-4 rotate-90'} />

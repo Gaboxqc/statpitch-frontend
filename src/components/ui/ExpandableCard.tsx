@@ -19,12 +19,16 @@ function ExpandableCard({ title, description }: { title: string; description: st
         >
           <span className={'text-sm font-medium'}>{title}</span>
           <ShortArrowIcon
-            className={`h-4 w-4 text-ink-subtle shrink-0 ${isOpened ? 'rotate-180' : ''}`}
+            className={`h-4 w-4 text-ink-subtle shrink-0 transition-transform duration-300 ${isOpened ? 'rotate-180' : ''}`}
           />
         </button>
       </h3>
       <div id={panelId} hidden={!isOpened}>
-        <p className={'text-sm text-ink-subtle mx-4 mb-4 text-start border-t border-line pt-4'}>
+        <p
+          className={
+            'animate-fade text-sm text-ink-subtle mx-4 mb-4 text-start border-t border-line pt-4'
+          }
+        >
           {description}
         </p>
       </div>
