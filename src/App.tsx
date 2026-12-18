@@ -4,11 +4,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router'
 import Layout from './Layout'
 import HomePage from './pages/HomePage'
+import PredictionsPage from './pages/PredictionsPage'
 import ErrorBoundary from './components/layout/ErrorBoundary'
 import RouteFallback from './components/ui/RouteFallback'
 
-// The home route is the landing page, so it stays in the main bundle;
-// the others are split out and fetched on demand.
+// The landing page and the predictions are the two front doors, so they stay
+// in the main bundle; the others are split out and fetched on demand.
 const PricingPage = lazy(() => import('./pages/PricingPage'))
 const TrackRecordPage = lazy(() => import('./pages/TrackRecordPage'))
 const BetsPage = lazy(() => import('./pages/BetsPage'))
@@ -52,6 +53,7 @@ const router = createBrowserRouter(
       element: <Layout />,
       children: [
         { index: true, element: <HomePage /> },
+        { path: 'predictions', element: <PredictionsPage /> },
         { path: 'fixture/:id', element: withFallback(<FixturePage />) },
         { path: 'track-record', element: withFallback(<TrackRecordPage />) },
         { path: 'bets', element: withFallback(<BetsPage />) },
