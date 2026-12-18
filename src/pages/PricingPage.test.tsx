@@ -29,7 +29,7 @@ describe('PricingPage', () => {
     renderWithQuery(<PricingPage />)
 
     expect(await screen.findByRole('heading', { name: /transparent pricing/i })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /start free trial/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /create a free account/i })).toBeInTheDocument()
   })
 
   /**
@@ -45,7 +45,7 @@ describe('PricingPage', () => {
     expect(await screen.findByRole('heading', { name: /your plan/i })).toBeInTheDocument()
     expect(screen.getByText(/you are on free/i)).toBeInTheDocument()
     expect(screen.getByText(/pro opens the market breakdown/i)).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /start free trial/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /create a free account/i })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /go to your account/i })).toBeInTheDocument()
   })
 

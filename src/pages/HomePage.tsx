@@ -1,10 +1,10 @@
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { BrainIcon, CheckIcon, TargetIcon } from '../assets/icons/index'
 import HeroForecast from '../components/home/HeroForecast'
 import HowItWorks from '../components/home/HowItWorks'
 import Screenshot from '../components/home/Screenshot'
 import { SCREENS } from '../components/home/screens'
-import { useAccount } from '../hooks/useAccount'
+import { useSession } from '../hooks/useSession'
 import { useCompetitionScope } from '../hooks/queries'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
@@ -34,7 +34,13 @@ const secondaryButton =
 function HomePage() {
   useDocumentTitle('Football predictions you can check')
   const { counts } = useCompetitionScope()
-  const { isSignedIn } = useAccount()
+  const { isSignedIn } = useSession()
+
+  // The home page explains the product to somebody who does not have it yet.
+  // It renders while the sessions are still being asked about — a cold start can
+  // take seconds and a visitor should not stare at a spinner — and somebody who
+  // turns out to be signed in goes straight to the app.
+  if (isSignedIn) return <Navigate to={'/predictions'} replace />
 
   return (
     <div className={'overflow-x-clip'}>
@@ -67,8 +73,8 @@ function HomePage() {
             className={'animate-rise delay-var flex flex-wrap gap-3'}
             style={{ '--delay': '160ms' } as React.CSSProperties}
           >
-            <Link to={'/predictions'} className={primaryButton}>
-              See today’s predictions
+            <Link to={'/login?new=1'} className={primaryButton}>
+              Create a free account
             </Link>
             <a href={'#how-it-works'} className={secondaryButton}>
               How it works
@@ -158,34 +164,18 @@ function HomePage() {
             <line x1='0' y1='100' x2='200' y2='100' />
           </svg>
           <div className={'relative flex max-w-xl flex-col gap-4'}>
-            <h2 className={'text-2xl font-bold tracking-tight'}>
-              {isSignedIn ? 'Today’s fixtures are ready' : 'Start with today’s fixtures'}
-            </h2>
+            <h2 className={'text-2xl font-bold tracking-tight'}>Start with today’s fixtures</h2>
             <p className={'text-base text-ink-muted'}>
-              {isSignedIn
-                ? 'Pick up where the model is: the day’s forecasts, StatPitch’s own picks, and how the record stands.'
-                : 'A free account gets three predictions a day across five competitions. Pro opens the market breakdown, the edge on every outcome and the settled ledger.'}
+              A free account gets three predictions a day across five competitions. Pro opens the
+              market breakdown, the edge on every outcome and the settled ledger.
             </p>
             <div className={'mt-2 flex flex-wrap gap-3'}>
-              {isSignedIn ? (
-                <>
-                  <Link to={'/predictions'} className={primaryButton}>
-                    Open predictions
-                  </Link>
-                  <Link to={'/track-record'} className={secondaryButton}>
-                    View the track record
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link to={'/login?new=1'} className={primaryButton}>
-                    Create a free account
-                  </Link>
-                  <Link to={'/pricing'} className={secondaryButton}>
-                    Compare plans
-                  </Link>
-                </>
-              )}
+              <Link to={'/login?new=1'} className={primaryButton}>
+                Create a free account
+              </Link>
+              <Link to={'/pricing'} className={secondaryButton}>
+                Compare plans
+              </Link>
             </div>
           </div>
         </div>

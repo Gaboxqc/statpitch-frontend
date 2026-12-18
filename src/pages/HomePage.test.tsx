@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
+import { Route, Routes } from 'react-router'
 import userEvent from '@testing-library/user-event'
 import HomePage from './HomePage'
 import { renderWithQuery } from '../test/renderWithQuery'
 import * as accounts from '../services/accounts'
 import * as predictions from '../services/predictions'
+import * as admin from '../services/admin'
 import { competitionsFixture } from '../test/fixtures'
 import type { Account } from '../types/account'
 
@@ -20,25 +22,39 @@ const PRO: Account = {
 
 afterEach(() => vi.restoreAllMocks())
 
+/** Anonymous on both identities, with the competitions answered. */
+function visitor() {
+  vi.spyOn(accounts, 'getMe').mockResolvedValue(null)
+  vi.spyOn(admin, 'getAdmin').mockResolvedValue(null)
+  vi.spyOn(predictions, 'getCompetitions').mockResolvedValue(competitionsFixture)
+}
+
+/** The home route plus somewhere for a redirect to land. */
+const app = (
+  <Routes>
+    <Route path={'/'} element={<HomePage />} />
+    <Route path={'/predictions'} element={<p>Predictions page</p>} />
+  </Routes>
+)
+
 describe('HomePage', () => {
-  it('explains the product and sends a visitor to the predictions', async () => {
-    vi.spyOn(accounts, 'getMe').mockResolvedValue(null)
-    vi.spyOn(predictions, 'getCompetitions').mockResolvedValue(competitionsFixture)
-    renderWithQuery(<HomePage />)
+  it('explains the product and invites a visitor to sign up', async () => {
+    visitor()
+    renderWithQuery(app)
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/every fixture forecast/i)
-    expect(screen.getByRole('link', { name: /see today’s predictions/i })).toHaveAttribute(
+    const signUp = screen.getAllByRole('link', { name: /create a free account/i })
+    expect(signUp[0]).toHaveAttribute('href', '/login?new=1')
+    expect(screen.getByRole('link', { name: /how it works/i })).toHaveAttribute(
       'href',
-      '/predictions',
+      '#how-it-works',
     )
-    expect(await screen.findByRole('link', { name: /create a free account/i })).toBeInTheDocument()
   })
 
   /** Coverage is counted from the API, never written into the copy. */
   it('counts the competitions from the API', async () => {
-    vi.spyOn(accounts, 'getMe').mockResolvedValue(null)
-    vi.spyOn(predictions, 'getCompetitions').mockResolvedValue(competitionsFixture)
-    renderWithQuery(<HomePage />)
+    visitor()
+    renderWithQuery(app)
 
     expect(
       await screen.findByText(
@@ -50,9 +66,8 @@ describe('HomePage', () => {
   })
 
   it('steps through how a prediction is made', async () => {
-    vi.spyOn(accounts, 'getMe').mockResolvedValue(null)
-    vi.spyOn(predictions, 'getCompetitions').mockResolvedValue(competitionsFixture)
-    renderWithQuery(<HomePage />)
+    visitor()
+    renderWithQuery(app)
 
     const tab = screen.getByRole('tab', { name: /check the price/i })
     expect(tab).toHaveAttribute('aria-selected', 'false')
@@ -64,12 +79,25 @@ describe('HomePage', () => {
     )
   })
 
-  it('points somebody already signed in at the app rather than at sign-up', async () => {
+  it('sends a signed-in customer straight to the predictions', async () => {
     vi.spyOn(accounts, 'getMe').mockResolvedValue(PRO)
+    vi.spyOn(admin, 'getAdmin').mockResolvedValue(null)
     vi.spyOn(predictions, 'getCompetitions').mockResolvedValue(competitionsFixture)
-    renderWithQuery(<HomePage />)
+    renderWithQuery(app)
 
-    expect(await screen.findByRole('link', { name: /open predictions/i })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /create a free account/i })).not.toBeInTheDocument()
+    expect(await screen.findByText('Predictions page')).toBeInTheDocument()
+  })
+
+  it('sends the administrator straight to the predictions too', async () => {
+    vi.spyOn(accounts, 'getMe').mockResolvedValue(null)
+    vi.spyOn(admin, 'getAdmin').mockResolvedValue({
+      username: 'gabox',
+      last_login_at: null,
+      csrf_token: 'admin-token',
+    })
+    vi.spyOn(predictions, 'getCompetitions').mockResolvedValue(competitionsFixture)
+    renderWithQuery(app)
+
+    expect(await screen.findByText('Predictions page')).toBeInTheDocument()
   })
 })
