@@ -76,6 +76,9 @@ src/
 
 - **Deploy path.** `base` in `vite.config.ts` is the single source of truth; the
   router derives its `basename` from it, so links stay relative (`/pricing`).
+- **Direct links.** `vercel.json` answers every address that is not a file with
+  `index.html`, so opening or refreshing `/pricing` works. `/assets/` is left
+  out: a missing script must stay a 404. Unknown addresses get `NotFoundPage`.
 - **Empty vs error.** `/today` and `/today/best` answer 404 when there are no
   fixtures, which the services translate into an empty state. A 404 from
   `/stats` is a genuine error and is surfaced as one, and so is a 5xx from
