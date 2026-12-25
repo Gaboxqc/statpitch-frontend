@@ -16,6 +16,7 @@ const TrackRecordPage = lazy(() => import('./pages/TrackRecordPage'))
 const BetsPage = lazy(() => import('./pages/BetsPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const FixturePage = lazy(() => import('./pages/FixturePage'))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const AccountPage = lazy(() => import('./pages/AccountPage'))
 // Administration is a different identity's app sharing this one's chrome. It is
 // split out hard: nothing under here is in a reader's bundle until they ask for it.
@@ -76,6 +77,7 @@ const router = createBrowserRouter(
             { path: 'trial-requests', element: withFallback(<AdminTrialRequestsPage />) },
           ],
         },
+        { path: '*', element: withFallback(<NotFoundPage />) },
       ],
     },
     { path: '/login', element: withFallback(<LoginPage />) },
