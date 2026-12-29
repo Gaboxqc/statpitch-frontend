@@ -1,7 +1,9 @@
 import { formatDecimal, formatFraction, formatSignedFraction } from '../../utils/format'
 import type { Selection } from '../../types/api'
 import { useCompetitionScope } from '../../hooks/queries'
-import { OUTSIDE_SCOPE } from '../../constants/content'
+import EvidenceBadge from '../ui/EvidenceBadge'
+import { EVIDENCE, OUTSIDE_SCOPE, ruleStatus } from '../../constants/content'
+import { hasStake, isExperimentalPick } from '../../utils/evidence'
 
 const TH = 'eyebrow whitespace-nowrap px-2 py-2 text-left font-medium text-ink-subtle'
 const TD = 'whitespace-nowrap px-2 py-2 align-middle'
@@ -44,10 +46,18 @@ function ProbabilityAxis({ model, market }: { model: number | null; market: numb
  * one, and the row says why in its own words rather than showing a dash.
  */
 function Stake({ row }: { row: Selection }) {
-  if (row.stake_fraction > 0) {
+  if (hasStake(row)) {
     return (
       <span className={'numeric font-semibold text-primary'}>
         {formatFraction(row.stake_fraction)}
+      </span>
+    )
+  }
+
+  if (isExperimentalPick(row)) {
+    return (
+      <span className={'text-ink-subtle'} title={EVIDENCE.experimental.detail}>
+        No stake
       </span>
     )
   }
@@ -99,7 +109,7 @@ function SelectionsTable({
     )
   }
 
-  const staked = selections.filter((row) => row.stake_fraction > 0).length
+  const staked = selections.filter(hasStake).length
   const provenance = selections[0]
 
   return (
@@ -117,8 +127,8 @@ function SelectionsTable({
           </p>
         ) : (
           <p className={'text-xs text-ink-subtle'} title={OUTSIDE_SCOPE.title}>
-            {OUTSIDE_SCOPE.short} — <span className={'numeric'}>{selections.length}</span> priced,
-            none stakeable
+            {OUTSIDE_SCOPE.short}: <span className={'numeric'}>{selections.length}</span> priced, no
+            stakes here
           </p>
         )}
       </div>
@@ -168,15 +178,14 @@ function SelectionsTable({
               <tr
                 key={row.selection}
                 className={`border-b border-line last:border-b-0 ${
-                  row.stake_fraction > 0 ? 'bg-primary/10' : ''
+                  hasStake(row) ? 'bg-primary/10' : isExperimentalPick(row) ? 'bg-chart-3/10' : ''
                 }`}
               >
                 <td className={`${TD} font-medium`}>
                   <span className={'flex items-center gap-2'}>
                     {row.description ?? row.selection}
-                    {row.stake_fraction > 0 && (
-                      <span className={'eyebrow text-primary'}>Value pick</span>
-                    )}
+                    {hasStake(row) && <span className={'eyebrow text-primary'}>Value pick</span>}
+                    {(hasStake(row) || isExperimentalPick(row)) && <EvidenceBadge pick={row} />}
                   </span>
                 </td>
                 <td className={`${TD} numeric text-right`}>{formatFraction(row.p_model)}</td>
@@ -224,10 +233,9 @@ function SelectionsTable({
           recommended under. */}
       {provenance.selection_rule_status !== null && (
         <p className={'text-2xs text-ink-subtle'}>
-          Selection rule: {provenance.selection_rule_status}
+          Selection rule: {ruleStatus(provenance.selection_rule_status)}
           {provenance.selection_rule_reference !== null &&
             ` · benchmark ${provenance.selection_rule_reference}`}
-          {provenance.config_status !== null && ` · config ${provenance.config_status}`}
         </p>
       )}
     </section>

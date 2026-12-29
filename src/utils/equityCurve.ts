@@ -24,7 +24,7 @@ export interface EquityCurves {
  *
  * The bases stay separate lines and are never summed: they measure different
  * strategies over overlapping fixtures, so a combined total would double-count
- * the same match and answer none of the three questions.
+ * the same match and answer none of the questions.
  *
  * Days where a strategy placed no bet carry its previous total forward, so a
  * flat stretch reads as "no bets", not "no data".
@@ -67,11 +67,14 @@ export function buildEquityCurves(bets: SettledBet[]): EquityCurves {
     }
   })
 
-  const values = series.flatMap((entry) => entry.cumulative)
+  // Experimental picks are rare, and a line at zero would read as breaking even.
+  const drawn = series.filter((entry) => entry.basis !== 'experimental' || entry.totalBets > 0)
+
+  const values = drawn.flatMap((entry) => entry.cumulative)
   // Zero is always in frame: the break-even line is the reference the whole
   // chart is read against, so cropping it would flatter a losing run.
   const min = Math.min(0, ...values)
   const max = Math.max(0, ...values)
 
-  return { dates, series, min, max }
+  return { dates, series: drawn, min, max }
 }

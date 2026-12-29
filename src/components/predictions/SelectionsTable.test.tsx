@@ -105,7 +105,7 @@ describe('SelectionsTable', () => {
       'NED.EREDIVISIE',
     )
 
-    expect(await screen.findByText(/predictions only/i)).toBeInTheDocument()
+    expect(await screen.findByText(/experimental league/i)).toBeInTheDocument()
     expect(screen.queryByText(/priced outcomes staked/)).not.toBeInTheDocument()
     // The evidence itself still renders in full.
     expect(screen.getByRole('row', { name: /home win/i })).toBeInTheDocument()
@@ -123,7 +123,54 @@ describe('SelectionsTable', () => {
   it('carries the provenance the row was recommended under', () => {
     show()
 
-    expect(screen.getByText(/experimental/)).toBeInTheDocument()
+    expect(screen.getByText(/being tested live/)).toBeInTheDocument()
     expect(screen.getByText(/odds_pinnacle/)).toBeInTheDocument()
+  })
+
+  it('shows a later status of the rule as it arrives', () => {
+    show(selectionsFixture.map((row) => ({ ...row, selection_rule_status: 'fitted' })))
+
+    expect(screen.getByText(/selection rule: fitted/i)).toBeInTheDocument()
+  })
+
+  /** The rule's own status is also called "experimental", which beside a Proven
+   *  pick would read as a contradiction. */
+  it('labels a Proven pick, and calls nothing around it experimental', () => {
+    const { container } = show([
+      { ...selectionsFixture[0], evidence: 'proven', shown: true },
+      ...selectionsFixture.slice(1),
+    ])
+
+    const row = rowFor(/home win/i)
+    expect(within(row).getByText('Proven')).toBeInTheDocument()
+    expect(within(row).getByText('Value pick')).toBeInTheDocument()
+    expect(container.textContent).not.toMatch(/experimental/i)
+  })
+
+  it('shows an Experimental pick without a stake, even if one arrives', () => {
+    show([{ ...selectionsFixture[0], evidence: 'experimental', shown: true, stake_fraction: 0.01 }])
+
+    const row = rowFor(/home win/i)
+    expect(within(row).getByText('Experimental')).toBeInTheDocument()
+    expect(within(row).getByText('No stake')).toBeInTheDocument()
+    expect(within(row).queryByText('Value pick')).not.toBeInTheDocument()
+    expect(within(row).queryByText('1.00%')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['recorded but not shown', { evidence: 'experimental', shown: false }],
+    ['proven, refused by a quality check', { evidence: 'proven', shown: false }],
+  ])('gives no label to a row that is no pick: %s', (_, over) => {
+    show([{ ...selectionsFixture[1], ...over }])
+
+    expect(screen.queryByText(/^(Proven|Experimental)$/)).not.toBeInTheDocument()
+    expect(screen.getByText('Not staked')).toBeInTheDocument()
+  })
+
+  it('does not guess the label of a pick from before them', () => {
+    show()
+
+    expect(within(rowFor(/home win/i)).getByText('Value pick')).toBeInTheDocument()
+    expect(screen.queryByText(/^(Proven|Experimental)$/)).not.toBeInTheDocument()
   })
 })

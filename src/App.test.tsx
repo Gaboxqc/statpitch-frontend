@@ -51,7 +51,7 @@ describe('App', () => {
       vi.spyOn(predictions, 'getCompetitions').mockResolvedValue([])
     })
 
-    expect(await screen.findByText(/too early to judge/i)).toBeInTheDocument()
+    expect(await screen.findByText(/too early to judge: 37 of 450/i)).toBeInTheDocument()
     expect(window.location.pathname).toBe('/statpitch/track-record')
   })
 

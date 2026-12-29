@@ -674,4 +674,38 @@ export const performanceFixture: Performance = {
       gap_margin: null,
     },
   ],
+  picks: {
+    minimum_picks: 1000,
+    proven: {
+      picks: 14,
+      settled: 12,
+      average_gain: 0.0061,
+      gain_margin: 0.0213,
+      profit_units: -1.42,
+      average_return: -0.118333,
+      minimum_reached: false,
+    },
+    experimental: {
+      picks: 0,
+      settled: 0,
+      average_gain: null,
+      gain_margin: null,
+      profit_units: null,
+      average_return: null,
+      minimum_reached: false,
+    },
+  },
 }
+
+/** The settled stats with a fourth series, which has this many settled bets. */
+export const withExperimental = (bets: number): Stats => ({
+  ...settledStatsFixture,
+  roi: [
+    ...settledStatsFixture.roi,
+    {
+      basis: 'experimental',
+      week: { ...settledStatsFixture.roi[0].week, bets: 0, roi_pct: null, hit_rate_pct: null },
+      month: { ...settledStatsFixture.roi[0].month, bets },
+    },
+  ],
+})

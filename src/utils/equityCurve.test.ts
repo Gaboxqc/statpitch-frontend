@@ -30,6 +30,15 @@ describe('buildEquityCurves', () => {
    * has never settled a bet still gets a line, flat at zero, rather than
    * disappearing as though it did not exist.
    */
+  it('draws Experimental picks only once there is one', () => {
+    const rule = bet(1, '2026-07-01', 'rule', 1)
+    expect(buildEquityCurves([rule]).series.map((s) => s.basis)).not.toContain('experimental')
+
+    const curves = buildEquityCurves([rule, bet(2, '2026-07-01', 'experimental', -1)])
+    expect(curves.series.find((s) => s.basis === 'experimental')!.final).toBe(-1)
+    expect(curves.series.find((s) => s.basis === 'rule')!.final).toBe(1)
+  })
+
   it('keeps the strategies apart', () => {
     const curves = buildEquityCurves([
       bet(1, '2026-07-01', '1x2', 1),

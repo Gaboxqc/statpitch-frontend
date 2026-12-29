@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { AxiosError } from 'axios'
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 import BetsPage from './BetsPage'
@@ -23,6 +23,18 @@ const pick: BetPick = {
   commence_time: '2026-09-01T14:00:00',
 }
 
+const experimentalPick: BetPick = {
+  ...pick,
+  fixture_id: 'NED.EREDIVISIE|2026-2027|AFC Ajax|PSV',
+  competition_id: 'NED.EREDIVISIE',
+  competition_short_name: 'Eredivisie',
+  home_team: 'AFC Ajax',
+  away_team: 'PSV',
+  evidence: 'experimental',
+  shown: true,
+  stake_fraction: 0,
+}
+
 const day = (over: Partial<BetsToday> = {}): BetsToday => ({
   match_date: '2026-09-01',
   bets: [],
@@ -34,6 +46,7 @@ const day = (over: Partial<BetsToday> = {}): BetsToday => ({
   empty_because: { cause: 'fixtures_today_carry_no_price' },
   binding_constraint: null,
   assessed: 0,
+  prices_checked: 0,
   qualified_by_rule: 0,
   total_exposure: 0,
   selection_rule: null,
@@ -44,7 +57,7 @@ const day = (over: Partial<BetsToday> = {}): BetsToday => ({
   model_version: 'goals-20260813',
   config_version: null,
   generated_at: null,
-  synced_at: null,
+  synced_at: '2026-09-01T13:00:00',
   ...over,
 })
 
@@ -55,7 +68,8 @@ const withPicks = () =>
     bets: [pick],
     count: 1,
     caveat: 'The rule carries five seasons of measured value; this book panel does not.',
-    assessed: 91,
+    assessed: 118,
+    prices_checked: 91,
     qualified_by_rule: 4,
     total_exposure: 0.00125,
   })
@@ -67,23 +81,106 @@ describe('BetsPage', () => {
    * The common case by a wide margin, and the one most likely to be read as a
    * failure. An empty day is a 200 with a reason, never a 404.
    */
-  it('explains an empty day instead of reporting an error', async () => {
-    serve(day())
+  it('says "no bet today" instead of reporting an error', async () => {
+    serve(day({ prices_checked: 57, assessed: 84 }))
     renderWithQuery(<BetsPage />)
 
-    expect(
-      await screen.findByText(/no fixture today carries a published price/i),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('No bet today.')).toBeInTheDocument()
+    // The 27 that only our own model priced are not prices anybody checked.
+    expect(screen.getByText('57 prices checked, none good enough for a stake.')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  // `fixtures_today_carry_no_price` means there are matches today and the feed
-  // has not published their block — worth saying in words.
-  it('reads the structured cause back in plain language', async () => {
-    serve(day())
+  it('says when the prices are what is missing', async () => {
+    serve(day({ empty_because: { fixtures_today: 4 } }))
     renderWithQuery(<BetsPage />)
 
-    expect(await screen.findByText(/fixtures today carry no price/i)).toBeInTheDocument()
+    expect(await screen.findByText('No bet today.')).toBeInTheDocument()
+    expect(screen.getByText(/no bookmaker prices have arrived/i)).toBeInTheDocument()
+  })
+
+  it('says when there is no football', async () => {
+    serve(day({ empty_because: { fixtures_today: 0 } }))
+    renderWithQuery(<BetsPage />)
+
+    expect(await screen.findByText('There are no matches today.')).toBeInTheDocument()
+  })
+
+  /** Every morning until the daily copy runs. The API's own reason is an
+   *  instruction for whoever runs the service, and members used to read it. */
+  it('does not say "no bet" before today has arrived', async () => {
+    serve(
+      day({
+        synced_at: null,
+        reason: 'No daily pick has been synced for this date yet. Run POST /statpitch/sync.',
+        empty_because: null,
+      }),
+    )
+    const { container } = renderWithQuery(<BetsPage />)
+
+    expect(await screen.findByText(/aren’t ready yet/i)).toBeInTheDocument()
+    expect(container.textContent).not.toMatch(/no bet today|POST|sync/i)
+  })
+
+  it('claims nothing it was not told by an older API', async () => {
+    serve(day({ prices_checked: undefined, assessed: 27 }))
+    const { container } = renderWithQuery(<BetsPage />)
+
+    expect(await screen.findByText('No bet today.')).toBeInTheDocument()
+    expect(container.textContent).not.toMatch(/prices checked|no bookmaker prices/i)
+  })
+
+  it('shows an Experimental pick with its label and no stake', async () => {
+    serve(day({ experimental: [experimentalPick], prices_checked: 57 }))
+    renderWithQuery(<BetsPage />)
+
+    expect(await screen.findByText('No bet today.')).toBeInTheDocument()
+    const item = screen.getByText('Ajax').closest('li')!.parentElement!.closest('li')!
+    expect(within(item).getByText('Experimental')).toBeInTheDocument()
+    expect(within(item).getByText('No stake')).toBeInTheDocument()
+    expect(within(item).queryByText('Value pick')).not.toBeInTheDocument()
+    expect(screen.getByText(/no recommended stake/i)).toBeInTheDocument()
+  })
+
+  it('keeps the two labels in sections of their own', async () => {
+    serve({
+      ...withPicks(),
+      bets: [{ ...pick, evidence: 'proven', shown: true }],
+      experimental: [experimentalPick],
+    })
+    const { container } = renderWithQuery(<BetsPage />)
+
+    expect(await screen.findByRole('heading', { name: 'Experimental picks' })).toBeInTheDocument()
+    expect(screen.getByText(/not a promise of profit/i)).toBeInTheDocument()
+    expect(screen.queryByText('No bet today.')).not.toBeInTheDocument()
+    const body = container.textContent ?? ''
+    expect(body.indexOf('Arsenal')).toBeLessThan(body.indexOf('Experimental picks'))
+    expect(body.indexOf('Experimental picks')).toBeLessThan(body.indexOf('Ajax'))
+  })
+
+  it('never shows a stake on an Experimental pick, even if one arrives', async () => {
+    serve(day({ experimental: [{ ...experimentalPick, stake_fraction: 0.01 }] }))
+    const { container } = renderWithQuery(<BetsPage />)
+
+    expect(await screen.findByText('No stake')).toBeInTheDocument()
+    expect(container.textContent).not.toMatch(/1\.00% stake/)
+  })
+
+  /** The status of the rule as a whole has the same name as the label. */
+  it('calls nothing experimental beside a Proven pick', async () => {
+    serve({ ...withPicks(), bets: [{ ...pick, evidence: 'proven', shown: true }] })
+    const { container } = renderWithQuery(<BetsPage />)
+
+    expect(await screen.findByText('Proven')).toBeInTheDocument()
+    expect(container.textContent).not.toMatch(/experimental/i)
+  })
+
+  it('does not guess the label of a pick from before them', async () => {
+    serve(withPicks())
+    renderWithQuery(<BetsPage />)
+
+    expect(await screen.findByText('Value pick')).toBeInTheDocument()
+    expect(screen.queryByText(/^(Proven|Experimental)$/)).not.toBeInTheDocument()
   })
 
   /**
@@ -92,15 +189,20 @@ describe('BetsPage', () => {
    * past on the way to the numbers.
    */
   it('shows the caveat with the picks', async () => {
-    const bets = withPicks()
-    serve(bets)
+    serve(withPicks())
     const { container } = renderWithQuery(<BetsPage />)
 
-    const caveat = await screen.findByText(/five seasons of measured value/i)
-    expect(caveat).toBeInTheDocument()
+    expect(await screen.findByText(/we are now testing it live/i)).toBeInTheDocument()
 
     const body = container.textContent ?? ''
-    expect(body.indexOf('five seasons')).toBeLessThan(body.indexOf('Value pick'))
+    expect(body.indexOf('five past seasons')).toBeLessThan(body.indexOf('Value pick'))
+  })
+
+  it('passes on the API’s own caveat for any other status', async () => {
+    serve({ ...withPicks(), selection_rule_status: 'candidate' })
+    renderWithQuery(<BetsPage />)
+
+    expect(await screen.findByText(/five seasons of measured value/i)).toBeInTheDocument()
   })
 
   // The guarantee is the backend's, not the type's. A missing caveat must not
@@ -126,7 +228,7 @@ describe('BetsPage', () => {
     expect(screen.getByText('1.73')).toBeInTheDocument()
   })
 
-  // Three from ninety-one assessed is the honest frame for three picks.
+  // One from ninety-one checked is the honest frame for one pick.
   it('puts the picks in the context of everything assessed', async () => {
     serve(withPicks())
     const { container } = renderWithQuery(<BetsPage />)
@@ -201,8 +303,8 @@ describe('BetsPage', () => {
     serve(day({ selection_rule_competitions: ['ENG.PL', 'NED.EREDIVISIE'] }))
     const { container } = renderWithQuery(<BetsPage />)
 
-    await screen.findByText(/no fixture today carries a published price/i)
-    expect(container.textContent).toMatch(/In scope: Premier League · Eredivisie/)
+    await screen.findByText('No bet today.')
+    expect(container.textContent).toMatch(/Stakes only in: Premier League · Eredivisie/)
   })
 
   /**
@@ -214,7 +316,7 @@ describe('BetsPage', () => {
     serve(day({ selection_rule_competitions: null }))
     const { container } = renderWithQuery(<BetsPage />)
 
-    await screen.findByText(/no fixture today carries a published price/i)
+    await screen.findByText('No bet today.')
     expect(container.textContent).not.toMatch(/in scope/i)
   })
 

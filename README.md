@@ -89,6 +89,10 @@ src/
 - **The track record is half public.** `/performance` is open to everyone and holds
   totals only. The settled bets below it are Pro, and are not even asked for
   until somebody is signed in.
+- **Proven and Experimental picks.** The API labels each pick, and the site never
+  guesses: a pick without a label shows none. An Experimental pick has no stake
+  anywhere, and the results of the two are never added together. The rule for
+  both is in `src/utils/evidence.ts`.
 - **The CSRF token lives in memory.** Both cookies involved are unreadable to
   the page, so the token is taken from whichever account response last carried
   one. A stale token is refreshed from `/accounts/me` and the request retried

@@ -3,6 +3,7 @@ import EquityCurve from '../components/track-record/EquityCurve'
 import CalibrationChart from '../components/track-record/CalibrationChart'
 import RoiSummary from '../components/track-record/RoiSummary'
 import LedgerTable from '../components/track-record/LedgerTable'
+import PickRecords from '../components/track-record/PickRecords'
 import PublicRecord from '../components/track-record/PublicRecord'
 import QueryError from '../components/ui/QueryError'
 import Upsell from '../components/ui/Upsell'
@@ -59,10 +60,13 @@ function SettledRecord() {
   }
 
   const { stats, loading: statsLoading, error: statsError } = useStats()
-  const settleable = useCompetitionScope().list.filter((entry) => entry.stakeable)
+  const settleable = useCompetitionScope().list.filter((entry) => entry.priced)
   // Unfiltered and unpaginated, so the curve shows the whole record rather than
   // whichever slice the table happens to be showing.
   const { bets: curveBets, error: curveError } = useLedger({ limit: CURVE_SIZE })
+  // Asked of the API rather than assumed: before it knows the series, filtering
+  // by it is an error.
+  const hasExperimental = stats?.roi.some((entry) => entry.basis === 'experimental') ?? false
   const {
     bets,
     total,
@@ -104,7 +108,13 @@ function SettledRecord() {
           this space publishes. */}
       <section className={'flex flex-col gap-4'}>
         <h2 className={'text-sm font-medium text-ink-muted'}>Are the probabilities honest?</h2>
-        {curveError ? <QueryError error={curveError} /> : <CalibrationChart bets={curveBets} />}
+        {curveError ? (
+          <QueryError error={curveError} />
+        ) : (
+          // Without the Experimental ones: the chart pools every bet it is given, and
+          // the two labels are never added together.
+          <CalibrationChart bets={curveBets.filter((bet) => bet.basis !== 'experimental')} />
+        )}
       </section>
 
       <section className={'flex flex-col gap-4'}>
@@ -130,6 +140,7 @@ function SettledRecord() {
                 <option value={'1x2'}>1X2 only</option>
                 <option value={'overall'}>All markets</option>
                 <option value={'rule'}>StatPitch rule</option>
+                {hasExperimental && <option value={'experimental'}>Experimental</option>}
               </select>
             </label>
 
@@ -145,10 +156,10 @@ function SettledRecord() {
                 }
               >
                 <option value={''}>All competitions</option>
-                {/* Stakeable, not priced. The ledger holds settled bets, and a
-                      competition the rule was never measured on cannot put one
-                      there — offering it is a filter guaranteed to return
-                      nothing, which reads as a gap in the record. */}
+                {/* Only what has a market. The ledger holds settled bets, and a
+                      cup without prices cannot put one there — offering it is a
+                      filter guaranteed to return nothing, which reads as a gap
+                      in the record. */}
                 {settleable.map((entry) => (
                   <option key={entry.id} value={entry.id}>
                     {entry.short}
@@ -197,6 +208,8 @@ function TrackRecordPage() {
         </h2>
         <PublicRecord />
       </section>
+
+      <PickRecords />
 
       {sessionLoading ? (
         <div className={'h-24 bg-secondary animate-pulse rounded-lg'} />

@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { useStats } from '../../hooks/queries'
 import { formatSignedPercent } from '../../utils/format'
 import { MIN_BETS } from '../../utils/calibration'
-import { BASIS_DETAIL } from '../../constants/bases'
+import { BASIS_DETAIL, visibleRoi } from '../../constants/bases'
 
 interface LiveRoiProps {
   className?: string
@@ -24,11 +24,14 @@ function LiveRoi({ className = '', linked = true }: LiveRoiProps) {
   // is better than showing a number that was never measured.
   if (error || !stats) return null
 
+  const shown = visibleRoi(stats.roi)
+
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
-      {/* Three strategies now, and the third is narrow — two columns cropped it. */}
-      <div className={'grid grid-cols-1 gap-4 sm:grid-cols-3'}>
-        {stats.roi.map((entry) => {
+      <div
+        className={`grid grid-cols-1 gap-4 ${shown.length > 3 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}
+      >
+        {shown.map((entry) => {
           const settled = entry.month.bets > 0 && entry.month.roi_pct !== null
           const meaningful = settled && entry.month.bets >= MIN_BETS
           return (

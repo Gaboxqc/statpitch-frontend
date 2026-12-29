@@ -88,11 +88,37 @@ describe('MatchDayCard', () => {
   })
 
   it('explains a priced fixture that produced no selection', async () => {
-    vi.spyOn(service, 'getBestToday').mockResolvedValue(fixtureFixture)
+    vi.spyOn(service, 'getBestToday').mockResolvedValue({
+      ...fixtureFixture,
+      selections: fixtureFixture.selections.map((row) => ({ ...row, stake_fraction: 0 })),
+    })
     mockWindow()
     renderWithQuery(<MatchDayCard />)
 
     expect(await screen.findByText(/no selection cleared the minimum stake/i)).toBeInTheDocument()
+  })
+
+  it('points to a value pick instead of denying there is one', async () => {
+    vi.spyOn(service, 'getBestToday').mockResolvedValue(fixtureFixture)
+    mockWindow()
+    renderWithQuery(<MatchDayCard />)
+
+    expect(await screen.findByText(/has a value pick on this match/i)).toBeInTheDocument()
+    expect(screen.queryByText(/no selection cleared/i)).not.toBeInTheDocument()
+  })
+
+  it('shows no stake of our own beside an Experimental pick', async () => {
+    const [home, ...rest] = pickedFixtureFixture.selections
+    vi.spyOn(service, 'getBestToday').mockResolvedValue({
+      ...pickedFixtureFixture,
+      selections: [{ ...home, evidence: 'experimental', shown: true }, ...rest],
+    })
+    mockWindow()
+    renderWithQuery(<MatchDayCard />)
+
+    await screen.findByText('Kelly stake')
+    expect(screen.getAllByText('No stake').length).toBeGreaterThan(0)
+    expect(screen.queryByText('0.49%')).not.toBeInTheDocument()
   })
 
   it('distinguishes an unpriced fixture from one with no edge', async () => {

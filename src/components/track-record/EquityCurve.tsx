@@ -6,7 +6,7 @@ import type { Basis, SettledBet } from '../../types/api'
 
 const WIDTH = 720
 const HEIGHT = 260
-const PAD = { top: 16, right: 84, bottom: 28, left: 44 }
+const PAD = { top: 16, right: 100, bottom: 28, left: 44 }
 
 const PLOT_W = WIDTH - PAD.left - PAD.right
 const PLOT_H = HEIGHT - PAD.top - PAD.bottom
@@ -25,6 +25,11 @@ const SERIES_STYLE: Record<Basis, { stroke: string; text: string; dash?: string 
   '1x2': { stroke: 'var(--series-1x2)', text: 'text-series-1x2' },
   overall: { stroke: 'var(--series-overall)', text: 'text-series-overall' },
   rule: { stroke: 'var(--series-rule)', text: 'text-series-rule', dash: '5 3' },
+  experimental: {
+    stroke: 'var(--series-experimental)',
+    text: 'text-series-experimental',
+    dash: '1 4',
+  },
 }
 
 const formatUnits = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}u`
@@ -53,7 +58,7 @@ function EquityCurve({ bets }: { bets: SettledBet[] }) {
 
   return (
     <figure className={'flex flex-col gap-3 m-0'}>
-      <div className={'flex items-center gap-4 text-xs'}>
+      <div className={'flex flex-wrap items-center gap-x-4 gap-y-1 text-xs'}>
         {series.map((entry) => (
           <span key={entry.basis} className={'flex items-center gap-2'}>
             <span

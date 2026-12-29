@@ -9,9 +9,9 @@ export interface Competition {
   priced: boolean
   /**
    * Whether the selection rule was measured to earn here. Strictly narrower
-   * than `priced`: the Eredivisie and Primeira Liga are served in full and can
-   * never produce a bet, the first on a negative closing-line result and the
-   * second on a sample too small to resolve. That is a finding, not a gap.
+   * than `priced`: in the Eredivisie and Primeira Liga a pick is Experimental
+   * and never carries a stake, the first on a negative closing-line result and
+   * the second on a sample too small to resolve. That is a finding, not a gap.
    */
   stakeable: boolean
 }

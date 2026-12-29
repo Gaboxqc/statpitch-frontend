@@ -77,16 +77,16 @@ function Footer() {
             <p className={'text-sm text-ink-muted'}>
               <span className={'numeric text-ink'}>{counts.total}</span> competitions, of which{' '}
               <span className={'numeric text-ink'}>{counts.priced}</span> are priced against a
-              bookmaker market and <span className={'numeric text-ink'}>{counts.stakeable}</span>{' '}
-              can produce a bet.
+              bookmaker market and can have a pick. In{' '}
+              <span className={'numeric text-ink'}>{counts.stakeable}</span> of those, a pick can
+              carry a stake.
             </p>
             {/* Three numbers rather than two, because the gap between the last
-                pair is the one nobody expects: two leagues are served, predicted
-                and priced in full, and still sit outside the rule's measured
-                scope. Worth saying once somewhere permanent. */}
+                pair is the one nobody expects. Worth saying once somewhere
+                permanent. */}
             <p className={'text-xs text-ink-subtle'}>
-              A competition with no odds market can produce a prediction, never a selection — and a
-              priced one can still fall outside the scope the selection rule was measured on.
+              A competition with no odds market only has predictions. In a priced one where the
+              selection rule has no evidence yet, picks are Experimental and never carry a stake.
             </p>
           </div>
         </div>
