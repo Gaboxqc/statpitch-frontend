@@ -1,21 +1,21 @@
 import { topOutcomeProb } from './filterFixtures'
-import { competition } from '../constants/competitions'
+import { isLeague } from '../constants/competitions'
 import type { Fixture } from '../types/api'
 
 interface Rank {
-  /** A competition with an odds market, which is where the API draws its own pick from. */
-  priced: boolean
+  /** The API only ever draws its own pick from leagues. */
+  league: boolean
   prob: number
 }
 
 function rank(fixture: Fixture): Rank | null {
   const prob = topOutcomeProb(fixture)
   if (prob === null) return null
-  return { priced: competition(fixture.competition_id)?.priced === true, prob }
+  return { league: isLeague(fixture.competition_id), prob }
 }
 
 const beats = (candidate: Rank, best: Rank): boolean =>
-  candidate.priced === best.priced ? candidate.prob > best.prob : candidate.priced
+  candidate.league === best.league ? candidate.prob > best.prob : candidate.league
 
 /**
  * The day's strongest call, for the days the API does not choose one for.
@@ -24,7 +24,7 @@ const beats = (candidate: Rank, best: Rank): boolean =>
  * first sync so it cannot move under a reader — but there is no `/tomorrow/best`
  * or `/yesterday/best`, and there never was. So the other two days are decided
  * here, on the list already fetched, by the same rule: the highest single
- * outcome, drawn from a priced competition where one is available.
+ * outcome, drawn from a league where one is available.
  *
  * Null when nothing on the day carries a prediction at all — which is every day
  * but today for an anonymous or free reader, since those payloads are teasers.

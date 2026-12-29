@@ -23,7 +23,7 @@ const DAY_LABELS: Record<DayKey, string> = {
  */
 function marker(id: string, scope: CompetitionScope): string {
   if (!scope.isPriced(id)) return ' · no odds'
-  if (!scope.isStakeable(id)) return ' · predictions only'
+  if (!scope.isStakeable(id)) return ' · no stakes'
   return ''
 }
 
@@ -78,9 +78,9 @@ function FiltersBar() {
    * today" rather than "not yours".
    *
    * At Pro everything is included and the marker names what the competition
-   * cannot do instead. Two answers, not one: the cups carry no odds market at
-   * all, while the Primeira Liga and Eredivisie are priced in full and simply
-   * sit outside the rule's measured scope. Labelling the second pair "no odds"
+   * cannot do instead. Two answers, not one: four cups carry no odds market at
+   * all, while two leagues and three cups are priced in full and simply sit
+   * outside the rule's measured scope. Labelling the second group "no odds"
    * is the thing this used to do, and it was wrong in both directions.
    */
   const options = scope.list.map((entry) => ({

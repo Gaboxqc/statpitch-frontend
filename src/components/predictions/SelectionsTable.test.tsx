@@ -105,7 +105,7 @@ describe('SelectionsTable', () => {
       'NED.EREDIVISIE',
     )
 
-    expect(await screen.findByText(/experimental league/i)).toBeInTheDocument()
+    expect(await screen.findByText(/experimental competition/i)).toBeInTheDocument()
     expect(screen.queryByText(/priced outcomes staked/)).not.toBeInTheDocument()
     // The evidence itself still renders in full.
     expect(screen.getByRole('row', { name: /home win/i })).toBeInTheDocument()

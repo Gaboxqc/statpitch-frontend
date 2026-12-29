@@ -38,17 +38,17 @@ describe('pickMatchOfTheDay', () => {
 
   /**
    * The API draws its own pick from the competitions a free reader can see, so
-   * the derived one does too — a cup tie nobody can price is not the match to
-   * lead the page with, however lopsided the model thinks it is.
+   * the derived one does too — a cup tie is not the match to lead the page with,
+   * priced or not, however lopsided the model thinks it is.
    */
-  it('prefers a priced competition over a stronger call in an unpriced one', () => {
-    const cup = { ...unpricedFixtureFixture, id: 14, home_win_prob: 0.95 }
+  it.each(['UEFA.UCL', 'ENG.FA_CUP'])('prefers a league over a stronger call in %s', (id) => {
+    const cup = { ...unpricedFixtureFixture, competition_id: id, id: 14, home_win_prob: 0.95 }
     const league = { ...freeFixtureFixture, id: 15, home_win_prob: 0.6 }
 
     expect(pickMatchOfTheDay([cup, league])?.id).toBe(15)
   })
 
-  it('still picks from an unpriced competition when there is nothing else', () => {
+  it('still picks from a cup when there is nothing else', () => {
     const cup = { ...unpricedFixtureFixture, id: 16 }
 
     expect(pickMatchOfTheDay([cup])?.id).toBe(16)

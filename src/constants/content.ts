@@ -24,10 +24,10 @@ export const EVIDENCE = {
  * rule has no evidence. Its picks are Experimental, so it never carries a stake.
  *
  * One wording, used everywhere the question comes up. The API cannot help here: a
- * league like this and a quiet day both come back as `NO_QUALIFYING_SELECTION`.
+ * competition like this and a quiet day both come back as `NO_QUALIFYING_SELECTION`.
  */
 export const OUTSIDE_SCOPE = {
-  short: 'Experimental league',
+  short: 'Experimental competition',
   title: 'The selection rule has no evidence here yet, so a pick never carries a stake',
   body: 'The selection rule has no evidence in this competition yet. Any pick here is Experimental and never carries a stake.',
 }

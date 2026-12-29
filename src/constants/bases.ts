@@ -36,7 +36,7 @@ export const BASIS_DETAIL: Record<Basis, { title: string; blurb: string }> = {
   },
   experimental: {
     title: 'Experimental',
-    blurb: 'The same rule in leagues where it has no evidence yet. Never a recommended stake.',
+    blurb: 'The same rule in competitions where it has no evidence yet. Never a recommended stake.',
   },
 }
 

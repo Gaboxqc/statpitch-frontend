@@ -37,7 +37,7 @@ export type DayKey = 'yesterday' | 'today' | 'tomorrow'
  * select the same row every time and their figures will match: that is expected,
  * not a finding, and nothing should invite the reader to interpret the gap.
  *
- * `experimental` is that same rule in leagues where it has no evidence yet.
+ * `experimental` is that same rule in competitions where it has no evidence yet.
  */
 export type Basis = '1x2' | 'overall' | 'rule' | 'experimental'
 
@@ -363,8 +363,8 @@ export type Fixture = TeaserFixture | FreeFixture | FullFixture
  * Eredivisie and Süper Lig arrived, and they have come apart since:
  * `free_tier` is a pricing promise that deliberately did not widen, `priced`
  * means a market exists to quote against, and `stakeable` means the selection
- * rule was measured to earn there. Two leagues are priced and not stakeable:
- * their picks are Experimental and never carry a stake.
+ * rule was measured to earn there. Two leagues and three cups are priced and not
+ * stakeable: their picks are Experimental and never carry a stake.
  *
  * None of the three can be worked out from the others, and no reason code
  * separates an unstakeable league from a quiet day — both come back as

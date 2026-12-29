@@ -219,9 +219,9 @@ function MatchDayCard() {
               // three different reasons produce no pick, and they mean
               // different things: the competition is priced but was never in
               // the rule's scope, or there was no market to bet into, or there
-              // was a market with no edge in it. The first is about the league,
-              // and is checked first only for a competition that is priced —
-              // a cup keeps the more specific reason.
+              // was a market with no edge in it. The first is about the
+              // competition, and is checked first only for one that is priced —
+              // a cup without a market keeps the more specific reason.
               <p className={'mt-6 text-xs text-ink-subtle border border-line rounded-lg px-4 py-3'}>
                 {full.selections.some(hasStake)
                   ? 'StatPitch has a value pick on this match. It is in the market breakdown below.'

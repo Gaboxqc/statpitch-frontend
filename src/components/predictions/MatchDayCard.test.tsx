@@ -122,7 +122,10 @@ describe('MatchDayCard', () => {
   })
 
   it('distinguishes an unpriced fixture from one with no edge', async () => {
-    vi.spyOn(service, 'getBestToday').mockResolvedValue(unpricedFixtureFixture)
+    vi.spyOn(service, 'getBestToday').mockResolvedValue({
+      ...unpricedFixtureFixture,
+      competition_id: 'ENG.FA_CUP',
+    })
     mockWindow()
     renderWithQuery(<MatchDayCard />)
 
