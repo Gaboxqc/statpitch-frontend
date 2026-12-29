@@ -12,7 +12,7 @@ export interface Competition {
    * than `priced`: in the Eredivisie and Primeira Liga a pick is Experimental
    * and never carries a stake, the first on a negative closing-line result and
    * the second on a sample too small to resolve. That is a finding, not a gap.
-   * Three cups are the same for want of past odds to test the rule on.
+   * Four cups are the same for want of past odds to test the rule on.
    */
   stakeable: boolean
 }
@@ -50,6 +50,7 @@ export const COMPETITIONS: Competition[] = [
   { id: 'NED.EREDIVISIE', name: 'Eredivisie', short: 'Eredivisie', ...FORECAST_LEAGUE },
   { id: 'UEFA.UCL', name: 'Champions League', short: 'UCL', ...PRICED_CUP },
   { id: 'UEFA.UEL', name: 'Europa League', short: 'UEL', ...PRICED_CUP },
+  { id: 'UEFA.UECL', name: 'Conference League', short: 'UECL', ...PRICED_CUP },
   { id: 'ENG.FA_CUP', name: 'FA Cup', short: 'FA Cup', ...CUP },
   { id: 'GER.DFB_POKAL', name: 'DFB-Pokal', short: 'DFB-Pokal', ...PRICED_CUP },
   { id: 'ITA.COPPA_ITALIA', name: 'Coppa Italia', short: 'Coppa Italia', ...CUP },
@@ -60,6 +61,7 @@ export const COMPETITIONS: Competition[] = [
 const CUPS: ReadonlySet<string> = new Set([
   'UEFA.UCL',
   'UEFA.UEL',
+  'UEFA.UECL',
   'ENG.FA_CUP',
   'GER.DFB_POKAL',
   'ITA.COPPA_ITALIA',

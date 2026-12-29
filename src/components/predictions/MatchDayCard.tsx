@@ -19,8 +19,8 @@ import {
   shortModelVersion,
 } from '../../utils/format'
 import { fixtureCompetition } from '../../constants/competitions'
-import { EVIDENCE, OUTSIDE_SCOPE } from '../../constants/content'
-import { hasExperimentalPick, hasStake } from '../../utils/evidence'
+import { EVIDENCE, NO_PINNACLE_PRICE, OUTSIDE_SCOPE } from '../../constants/content'
+import { hasExperimentalPick, hasStake, lacksPinnaclePrice } from '../../utils/evidence'
 import { displayName } from '../../utils/teamName'
 import { describeKickoffLong } from '../../utils/datetime'
 import type { DayKey } from '../../types/api'
@@ -227,11 +227,13 @@ function MatchDayCard() {
                   ? 'StatPitch has a value pick on this match. It is in the market breakdown below.'
                   : experimental
                     ? `Experimental pick. ${EVIDENCE.experimental.detail}`
-                    : isPriced(full.competition_id) && !isStakeable(full.competition_id)
-                      ? OUTSIDE_SCOPE.body
-                      : full.odds_coverage
-                        ? 'Priced, but no selection cleared the minimum stake. Prediction only.'
-                        : 'No odds matched this fixture, so nothing can be priced. Prediction only.'}
+                    : lacksPinnaclePrice(full.selections)
+                      ? NO_PINNACLE_PRICE.body
+                      : isPriced(full.competition_id) && !isStakeable(full.competition_id)
+                        ? OUTSIDE_SCOPE.body
+                        : full.odds_coverage
+                          ? 'Priced, but no selection cleared the minimum stake. Prediction only.'
+                          : 'No odds matched this fixture, so nothing can be priced. Prediction only.'}
               </p>
             )
           )}
