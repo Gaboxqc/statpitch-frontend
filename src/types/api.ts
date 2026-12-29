@@ -503,6 +503,37 @@ export interface Stats {
   roi: BasisRoi[]
 }
 
+/**
+ * How a set of scored predictions did. Lower is better throughout, and every
+ * average is null, never zero, when there is nothing to average.
+ */
+export interface PerformanceTotals {
+  matches: number
+  /** Over every scored match, so not comparable with `market_log_loss`. */
+  log_loss: number | null
+  brier: number | null
+  matches_with_odds: number
+  market_log_loss: number | null
+  /** Model minus market on the same matches. Above 0 the model did worse. */
+  gap: number | null
+  /** Two standard errors of `gap`. Null for a single match. */
+  gap_margin: number | null
+  /** Whether `matches_with_odds` is enough to read anything into `gap`. */
+  minimum_reached: boolean
+}
+
+export interface CompetitionPerformance extends PerformanceTotals {
+  competition_id: string
+}
+
+/** The public totals. `total` is null until the first copy exists, unlike 0 matches. */
+export interface Performance {
+  updated_at: string | null
+  minimum_matches: number | null
+  total: PerformanceTotals | null
+  by_competition: CompetitionPerformance[]
+}
+
 /** One banked bet. Append-only and permanent, unlike the fixture it came from. */
 export interface SettledBet {
   id: number

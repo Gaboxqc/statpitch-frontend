@@ -14,6 +14,7 @@ const SIGNED_IN = [
 ]
 const SIGNED_OUT = [
   { to: '/', label: 'How it works' },
+  { to: '/track-record', label: 'Track record' },
   { to: '/pricing', label: 'Pricing' },
   { to: '/login', label: 'Sign in' },
 ]

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { performanceFixture } from './test/fixtures'
 
 /**
  * Opens the app the way a pasted link does: the address is set before it loads.
@@ -7,7 +8,7 @@ import { render, screen } from '@testing-library/react'
  * sessions are stubbed on those same fresh copies. Vitest resets the base to
  * `/`, so the deploy path is put back by hand.
  */
-async function openDirectly(path: string) {
+async function openDirectly(path: string, stub?: () => Promise<void>) {
   vi.resetModules()
   vi.stubEnv('BASE_URL', '/statpitch/')
   window.history.replaceState(null, '', `/statpitch${path}`)
@@ -16,6 +17,8 @@ async function openDirectly(path: string) {
   const admin = await import('./services/admin')
   vi.spyOn(accounts, 'getMe').mockResolvedValue(null)
   vi.spyOn(admin, 'getAdmin').mockResolvedValue(null)
+
+  await stub?.()
 
   const { default: App } = await import('./App')
   render(<App />)
@@ -40,6 +43,17 @@ describe('App', () => {
       )
     },
   )
+
+  it('opens the track record for a visitor instead of the sign-in page', async () => {
+    await openDirectly('/track-record', async () => {
+      const predictions = await import('./services/predictions')
+      vi.spyOn(predictions, 'getPerformance').mockResolvedValue(performanceFixture)
+      vi.spyOn(predictions, 'getCompetitions').mockResolvedValue([])
+    })
+
+    expect(await screen.findByText(/too early to judge/i)).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/statpitch/track-record')
+  })
 
   it('opens a known page from its own address', async () => {
     await openDirectly('/login')

@@ -132,12 +132,13 @@ describe('Navbar', () => {
     expect(screen.getAllByRole('link', { name: 'Predictions' })).not.toHaveLength(0)
   })
 
-  it('shows a visitor the home page and pricing, not the app', async () => {
+  it('shows a visitor the home page, the track record and pricing, not the app', async () => {
     vi.spyOn(accounts, 'getMe').mockResolvedValue(null)
     noAdmin()
     renderWithQuery(<Navbar />)
 
     expect(await screen.findAllByRole('link', { name: 'Pricing' })).not.toHaveLength(0)
+    expect(screen.getAllByRole('link', { name: 'Track record' })).not.toHaveLength(0)
     expect(screen.queryByRole('link', { name: 'Predictions' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /today’s picks/i })).not.toBeInTheDocument()
   })
