@@ -87,6 +87,24 @@ describe('MatchDayCard', () => {
     expect((await screen.findAllByText('+3.20%')).length).toBeGreaterThan(0)
   })
 
+  it('says when Pinnacle has not priced the match', async () => {
+    vi.spyOn(service, 'getBestToday').mockResolvedValue({
+      ...fixtureFixture,
+      competition_id: 'UEFA.UECL',
+      selections: fixtureFixture.selections.map((row) => ({
+        ...row,
+        stake_fraction: 0,
+        reference_odds: null,
+      })),
+    })
+    mockWindow()
+    renderWithQuery(<MatchDayCard />)
+
+    expect(
+      await screen.findByText("Pinnacle hasn't priced this match, so there is no pick."),
+    ).toBeInTheDocument()
+  })
+
   it('explains a priced fixture that produced no selection', async () => {
     vi.spyOn(service, 'getBestToday').mockResolvedValue({
       ...fixtureFixture,

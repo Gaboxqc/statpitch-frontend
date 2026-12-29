@@ -21,6 +21,20 @@ export function isExperimentalPick(row: Labelled): boolean {
 }
 
 /**
+ * Whether bookmakers have priced the match and Pinnacle has not. False when the
+ * rule was measuring against another book, which these rows say themselves.
+ */
+export function lacksPinnaclePrice(selections: Selection[]): boolean {
+  const priced = selections.filter((row) => row.odds !== null)
+  return (
+    priced.length > 0 &&
+    priced.every(
+      (row) => row.reference_odds === null && row.selection_rule_reference === 'odds_pinnacle',
+    )
+  )
+}
+
+/**
  * Whether the match has one. Our model can like the same match on its own terms
  * and size a bet on it, and that stake has to go too: beside an Experimental
  * pick it reads as the stake of that pick.

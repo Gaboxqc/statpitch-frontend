@@ -33,6 +33,17 @@ export const OUTSIDE_SCOPE = {
 }
 
 /**
+ * The rule compares every price with Pinnacle's, so without one it can't pick
+ * anything. The table only speaks for the rule: our own model may still have a bet
+ * on a league match, shown elsewhere on the same card.
+ */
+export const NO_PINNACLE_PRICE = {
+  short: 'No Pinnacle price',
+  body: "Pinnacle hasn't priced this match, so there is no pick.",
+  table: "Pinnacle hasn't priced this match, so there is no value pick.",
+}
+
+/**
  * The rule as a whole is still being tested, whatever the label of a pick. The
  * API sends its status as `experimental`, which beside a Proven pick would read
  * as a contradiction, so that word is never shown for the rule.

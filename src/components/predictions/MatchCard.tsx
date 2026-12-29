@@ -9,8 +9,8 @@ import TeamCrest from '../ui/TeamCrest'
 import ConfidenceBadge from '../ui/ConfidenceBadge'
 import Upsell from '../ui/Upsell'
 import { useCompetitionScope } from '../../hooks/queries'
-import { EVIDENCE, OUTSIDE_SCOPE } from '../../constants/content'
-import { hasExperimentalPick, hasStake } from '../../utils/evidence'
+import { EVIDENCE, NO_PINNACLE_PRICE, OUTSIDE_SCOPE } from '../../constants/content'
+import { hasExperimentalPick, hasStake, lacksPinnaclePrice } from '../../utils/evidence'
 import { buildPredictionView } from '../../utils/predictionView'
 import { hasFullDetail, hasProbabilities } from '../../utils/entitlement'
 import { formatDecimal, formatFraction, formatSignedFraction } from '../../utils/format'
@@ -127,6 +127,14 @@ function ForecastNote({ fixture }: { fixture: Fixture }) {
     return (
       <p className={'eyebrow shrink-0 text-chart-3'} title={EVIDENCE.experimental.detail}>
         Experimental pick
+      </p>
+    )
+  }
+
+  if (lacksPinnaclePrice(fixture.selections)) {
+    return (
+      <p className={'eyebrow shrink-0 text-ink-subtle'} title={NO_PINNACLE_PRICE.body}>
+        {NO_PINNACLE_PRICE.short}
       </p>
     )
   }

@@ -14,7 +14,7 @@ import type {
 } from '../types/api'
 
 /**
- * All fifteen, with the names and icons the filter strip renders, and the three
+ * All sixteen, with the names and icons the filter strip renders, and the three
  * scope flags per row.
  *
  * `free_tier`, `priced` and `stakeable` named the same five leagues until the

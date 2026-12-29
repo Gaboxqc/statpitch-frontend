@@ -2,8 +2,8 @@ import { formatDecimal, formatFraction, formatSignedFraction } from '../../utils
 import type { Selection } from '../../types/api'
 import { useCompetitionScope } from '../../hooks/queries'
 import EvidenceBadge from '../ui/EvidenceBadge'
-import { EVIDENCE, OUTSIDE_SCOPE, ruleStatus } from '../../constants/content'
-import { hasStake, isExperimentalPick } from '../../utils/evidence'
+import { EVIDENCE, NO_PINNACLE_PRICE, OUTSIDE_SCOPE, ruleStatus } from '../../constants/content'
+import { hasStake, isExperimentalPick, lacksPinnaclePrice } from '../../utils/evidence'
 
 const TH = 'eyebrow whitespace-nowrap px-2 py-2 text-left font-medium text-ink-subtle'
 const TD = 'whitespace-nowrap px-2 py-2 align-middle'
@@ -132,6 +132,10 @@ function SelectionsTable({
           </p>
         )}
       </div>
+
+      {lacksPinnaclePrice(selections) && (
+        <p className={'text-xs text-ink-muted'}>{NO_PINNACLE_PRICE.table}</p>
+      )}
 
       <div className={'overflow-x-auto rounded-lg border border-line'}>
         <table className={'w-full border-collapse text-xs'}>

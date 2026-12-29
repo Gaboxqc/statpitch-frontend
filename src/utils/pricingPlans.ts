@@ -29,7 +29,7 @@ export const pricingPlans: PricingPlan[] = [
       // Five, and it stays five. The free tier used to be defined as "the
       // leagues we can price", which held only while those were the same five —
       // three more are priced now and none of them came here.
-      '5 of the 15 competitions',
+      '5 of the 16 competitions',
       '1X2 win probabilities',
       'Match of the Day pick',
     ],
@@ -52,7 +52,7 @@ export const pricingPlans: PricingPlan[] = [
     buttonLink: '/login',
     availableFeatures: [
       'Unlimited predictions',
-      'All 15 competitions',
+      'All 16 competitions',
       '1X2 win probabilities',
       'Match of the Day pick',
       'Market breakdown (Book vs ML)',
@@ -73,7 +73,7 @@ export const pricingPlans: PricingPlan[] = [
     buttonLink: '/login',
     availableFeatures: [
       'Unlimited predictions',
-      'All 15 competitions',
+      'All 16 competitions',
       '1X2 win probabilities',
       'Match of the Day pick',
       'Market breakdown (Book vs ML)',

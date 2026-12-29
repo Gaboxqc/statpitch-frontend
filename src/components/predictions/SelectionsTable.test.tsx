@@ -167,6 +167,19 @@ describe('SelectionsTable', () => {
     expect(screen.getByText('Not staked')).toBeInTheDocument()
   })
 
+  it('says when Pinnacle has no price, and only then', () => {
+    const sentence = /pinnacle hasn't priced this match/i
+    const { unmount } = show()
+    expect(screen.queryByText(sentence)).not.toBeInTheDocument()
+    unmount()
+
+    show(
+      selectionsFixture.map((row) => ({ ...row, reference_odds: null, stake_fraction: 0 })),
+      'UEFA.UECL',
+    )
+    expect(screen.getByText(sentence)).toBeInTheDocument()
+  })
+
   it('does not guess the label of a pick from before them', () => {
     show()
 

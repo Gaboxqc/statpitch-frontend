@@ -79,7 +79,7 @@ function FiltersBar() {
    *
    * At Pro everything is included and the marker names what the competition
    * cannot do instead. Two answers, not one: four cups carry no odds market at
-   * all, while two leagues and three cups are priced in full and simply sit
+   * all, while two leagues and four cups are priced in full and simply sit
    * outside the rule's measured scope. Labelling the second group "no odds"
    * is the thing this used to do, and it was wrong in both directions.
    */

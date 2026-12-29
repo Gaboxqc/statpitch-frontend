@@ -363,7 +363,7 @@ export type Fixture = TeaserFixture | FreeFixture | FullFixture
  * Eredivisie and Süper Lig arrived, and they have come apart since:
  * `free_tier` is a pricing promise that deliberately did not widen, `priced`
  * means a market exists to quote against, and `stakeable` means the selection
- * rule was measured to earn there. Two leagues and three cups are priced and not
+ * rule was measured to earn there. Two leagues and four cups are priced and not
  * stakeable: their picks are Experimental and never carry a stake.
  *
  * None of the three can be worked out from the others, and no reason code

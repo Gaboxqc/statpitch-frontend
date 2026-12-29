@@ -75,7 +75,7 @@ describe('MatchCard states', () => {
    * The Eredivisie is served, predicted and priced in full, and a pick there never
    * carries a stake. "No pick" would be a true sentence that reads as a fault.
    */
-  it.each(['NED.EREDIVISIE', 'UEFA.UCL', 'UEFA.UEL', 'GER.DFB_POKAL'])(
+  it.each(['NED.EREDIVISIE', 'UEFA.UCL', 'UEFA.UEL', 'UEFA.UECL', 'GER.DFB_POKAL'])(
     'never says "no pick" of %s, which it was never going to bet',
     async (id) => {
       renderWithQuery(
@@ -93,6 +93,27 @@ describe('MatchCard states', () => {
       expect(within(card()).queryByText('No odds')).not.toBeInTheDocument()
     },
   )
+
+  it.each(['UEFA.UECL', 'GER.DFB_POKAL'])('says when Pinnacle has not priced %s', async (id) => {
+    renderWithQuery(
+      <MatchCard
+        prediction={{
+          ...fixtureFixture,
+          competition_id: id,
+          selections: fixtureFixture.selections.map((row) => ({
+            ...row,
+            stake_fraction: 0,
+            reference_odds: null,
+          })),
+        }}
+      />,
+    )
+
+    expect(await within(card()).findByText('No Pinnacle price')).toHaveAttribute(
+      'title',
+      "Pinnacle hasn't priced this match, so there is no pick.",
+    )
+  })
 
   it('names an Experimental pick, without a stake even if one arrives', async () => {
     const [home, ...rest] = fixtureFixture.selections
