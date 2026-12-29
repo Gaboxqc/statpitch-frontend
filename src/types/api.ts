@@ -61,8 +61,20 @@ export interface FeatureContribution {
   multiplier: number
 }
 
+/**
+ * One reason the model rates a club above the other. `multiplier` is at least 1:
+ * by how much it raises that club's expected goals compared with the other's.
+ */
+export interface PredictionReason {
+  signal: string
+  favours: 'home' | 'away'
+  multiplier: number
+}
+
 /** The model's own account of a prediction. Shape taken from a live payload. */
 export interface Explanation {
+  /** Strongest first, `other` last. Absent on rows synced before it existed. */
+  reasons?: PredictionReason[]
   /** Prose describing what the contributions are measured in. */
   units: string
   home: FeatureContribution[]

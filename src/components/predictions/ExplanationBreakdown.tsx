@@ -1,83 +1,52 @@
-import { featureLabel } from '../../utils/humanise'
+import { signalLabel } from '../../utils/humanise'
 import { formatDecimal } from '../../utils/format'
 import { displayName } from '../../utils/teamName'
-import type { Explanation, FeatureContribution } from '../../types/api'
+import type { Explanation, PredictionReason } from '../../types/api'
 
-/** Bars diverge from a centre line, so each half can use at most half the width. */
+/** Bars grow from a centre line, so each half can use at most half the width. */
 const HALF_WIDTH = 50
 
-/**
- * A contribution too small to draw is still not nothing, and a bar of zero width
- * reads as a missing row rather than a negligible one.
- */
+/** A bar of zero width reads as a missing row rather than a small one. */
 const MIN_WIDTH = 0.6
 
-function ContributionRow({ row, scale }: { row: FeatureContribution; scale: number }) {
-  const positive = row.contribution >= 0
-  const width = Math.max((Math.abs(row.contribution) / scale) * HALF_WIDTH, MIN_WIDTH)
+function ReasonRow({
+  reason,
+  club,
+  scale,
+}: {
+  reason: PredictionReason
+  club: string
+  scale: number
+}) {
+  const home = reason.favours === 'home'
+  const width = Math.max((Math.log(reason.multiplier) / scale) * HALF_WIDTH, MIN_WIDTH)
 
   return (
-    /* Below `sm` the feature name takes its own line. In one row it had 128px
-       to say "Home scoring form, last 10", which needs 187 — and a truncated
-       label falls back to a `title` nobody can hover on a phone. `sm:contents`
-       dissolves the wrapper again above that, so the wide layout is unchanged:
-       three children in one flex row. */
+    /* Below `sm` the label takes its own line, so it never has to be cut. */
     <li className={'flex flex-col gap-1 text-xs sm:flex-row sm:items-center sm:gap-2'}>
-      {/* 12rem, not 8: the longest labels the model publishes run to ~187px
-          ("Home scoring form, last 10"), and the bar beside this has hundreds of
-          pixels to spare in every layout. `truncate` stays as the backstop for
-          anything longer still. */}
-      <span className={'text-ink-muted sm:w-48 sm:shrink-0 sm:truncate'} title={row.feature}>
-        {featureLabel(row.feature)}
-      </span>
+      <span className={'text-ink-muted sm:w-52 sm:shrink-0'}>{signalLabel(reason.signal)}</span>
 
       <span className={'flex items-center gap-2 sm:contents'}>
-        <span className={'relative flex-1 h-3 min-w-16'}>
-          {/* Only the outer end is rounded. A pill rounded at both ends pulls away
-            from the zero line it is measured from, which reads as a bar that
-            starts somewhere other than zero — the one thing a divergence chart
-            must not say. It grows out of the line, flush against it. */}
+        <span className={'relative h-3 min-w-16 flex-1'}>
+          {/* Only the outer end is rounded: the flat end sits on the line it is
+              measured from. */}
           <span
-            className={`absolute inset-y-0.5 ${positive ? 'rounded-r-full' : 'rounded-l-full'} ${positive ? 'bg-primary/60' : 'bg-chart-5/60'}`}
+            className={`absolute inset-y-0.5 ${home ? 'rounded-l-full bg-primary/60' : 'rounded-r-full bg-chart-2/60'}`}
             style={
-              positive ? { left: '50%', width: `${width}%` } : { right: '50%', width: `${width}%` }
+              home ? { right: '50%', width: `${width}%` } : { left: '50%', width: `${width}%` }
             }
           />
-          {/* The zero line is the competition's own goal environment. Painted last
-            so the flat edge of every bar reads against it. */}
           <span className={'absolute inset-y-0 left-1/2 w-px bg-line-strong'} />
         </span>
 
         <span
-          className={`numeric w-14 shrink-0 text-right ${positive ? 'text-primary' : 'text-negative'}`}
+          className={`numeric w-14 shrink-0 text-right ${home ? 'text-primary' : 'text-chart-2'}`}
         >
-          &times;{formatDecimal(row.multiplier)}
+          <span className={'sr-only'}>helps {club} </span>
+          &times;{formatDecimal(reason.multiplier)}
         </span>
       </span>
     </li>
-  )
-}
-
-function TeamColumn({
-  team,
-  rows,
-  scale,
-}: {
-  team: string
-  rows: FeatureContribution[]
-  scale: number
-}) {
-  return (
-    <div className={'flex flex-col gap-2 min-w-0'}>
-      <h4 className={'text-xs font-medium text-ink truncate'} title={team}>
-        {displayName(team)}
-      </h4>
-      <ul className={'flex flex-col gap-1'}>
-        {rows.map((row) => (
-          <ContributionRow key={row.feature} row={row} scale={scale} />
-        ))}
-      </ul>
-    </div>
   )
 }
 
@@ -88,36 +57,52 @@ interface ExplanationBreakdownProps {
 }
 
 /**
- * What actually moved each side's goal rate. The API returns per-feature
- * attributions rather than prose, so this is the model's own account of the
- * prediction — the one part of the payload that answers "why".
+ * Why the model rates one club above the other: one bar per reason, pointing at
+ * the club it helps.
+ *
+ * The payload also has a list per club, `home` and `away`. Those are measured
+ * from zero and not from an average club, so they open with "the goals rating
+ * raises the goals" for weak clubs too. They are not drawn, and a match without
+ * `reasons` shows nothing rather than those.
  */
 function ExplanationBreakdown({ explanation, homeTeam, awayTeam }: ExplanationBreakdownProps) {
-  if (!explanation) return null
+  const reasons = explanation?.reasons ?? []
+  if (reasons.length === 0) return null
 
-  const byImpact = (rows: FeatureContribution[]) =>
-    [...rows].sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution))
-
-  const home = byImpact(explanation.home ?? [])
-  const away = byImpact(explanation.away ?? [])
-  if (home.length === 0 && away.length === 0) return null
-
-  // One scale across both sides, so a bar on the left means the same as a bar
-  // on the right. Guarded against an all-zero payload.
-  const scale =
-    Math.max(...[...home, ...away].map((row) => Math.abs(row.contribution)), Number.EPSILON) ||
-    Number.EPSILON
+  const clubs = { home: displayName(homeTeam), away: displayName(awayTeam) }
+  const scale = Math.max(...reasons.map((r) => Math.log(r.multiplier)), Number.EPSILON)
 
   return (
-    <section className={'flex flex-col gap-3 w-full'}>
+    <section className={'flex w-full flex-col gap-3'}>
       <h3 className={'eyebrow text-ink-subtle'}>What drove this prediction</h3>
 
-      <div className={'grid grid-cols-1 lg:grid-cols-2 gap-4'}>
-        <TeamColumn team={homeTeam} rows={home} scale={scale} />
-        <TeamColumn team={awayTeam} rows={away} scale={scale} />
+      {/* Lines up with the bars below: the same label column, gap and figure column. */}
+      <div aria-hidden={true} className={'flex items-center gap-2 text-xs font-medium'}>
+        <span className={'hidden sm:block sm:w-52 sm:shrink-0'} />
+        <span className={'flex min-w-0 flex-1 justify-between gap-4'}>
+          <span className={'min-w-0 truncate text-primary'}>&larr; helps {clubs.home}</span>
+          <span className={'min-w-0 truncate text-right text-chart-2'}>
+            helps {clubs.away} &rarr;
+          </span>
+        </span>
+        <span className={'w-14 shrink-0'} />
       </div>
 
-      {explanation.units && <p className={'text-xs text-ink-subtle'}>{explanation.units}</p>}
+      <ul className={'flex flex-col gap-2 sm:gap-1'}>
+        {reasons.map((reason) => (
+          <ReasonRow
+            key={reason.signal}
+            reason={reason}
+            club={clubs[reason.favours]}
+            scale={scale}
+          />
+        ))}
+      </ul>
+
+      <p className={'text-xs text-ink-subtle'}>
+        &times;1.20 means the reason makes that club&rsquo;s expected goals 20% higher compared with
+        the other club&rsquo;s.
+      </p>
     </section>
   )
 }

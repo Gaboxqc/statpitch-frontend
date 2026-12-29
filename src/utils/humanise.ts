@@ -31,6 +31,22 @@ export function featureLabel(feature: string): string {
   return FEATURE_LABELS[feature] ?? humanise(feature)
 }
 
+/** What a reason is about. The same things the written explanation may name. */
+const SIGNAL_LABELS: Record<string, string> = {
+  home_advantage: 'Playing at home',
+  goals: 'Goals scored and conceded',
+  odds: 'Bookmakers’ odds in past matches',
+  shots: 'Shots on target',
+  xg: 'Expected goals (xG)',
+  elo: 'Club Elo rating',
+  rest: 'Rest between matches',
+  other: 'Everything else',
+}
+
+export function signalLabel(signal: string): string {
+  return SIGNAL_LABELS[signal] ?? humanise(signal)
+}
+
 interface EloSourceDescription {
   label: string
   /** 1 is a measured rating, 4 is a bare default. Lower is stronger evidence. */
