@@ -624,7 +624,7 @@ export const competitionsFixture: CompetitionInfo[] = [
     priced: true,
     stakeable: false,
   }),
-  competitionRow('UEFA.UCL', 'Champions League', {
+  competitionRow('ENG.FA_CUP', 'FA Cup', {
     free_tier: false,
     priced: false,
     stakeable: false,

@@ -91,7 +91,7 @@ function PricingPage() {
       <div className={'mt-24 bg-card p-6 rounded-lg border border-line'}>
         <LiveRoi />
         {/* Counted from the API rather than from a table here, and three
-            numbers rather than two: in two of the priced leagues a pick is only
+            numbers rather than two: in some priced competitions a pick is only
             ever Experimental. */}
         <p className={'text-ink-subtle text-xs mt-4'}>
           {counts.total} competitions covered, {counts.priced} of them priced against a bookmaker

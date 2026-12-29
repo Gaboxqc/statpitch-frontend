@@ -12,6 +12,7 @@ export interface Competition {
    * than `priced`: in the Eredivisie and Primeira Liga a pick is Experimental
    * and never carries a stake, the first on a negative closing-line result and
    * the second on a sample too small to resolve. That is a finding, not a gap.
+   * Three cups are the same for want of past odds to test the rule on.
    */
   stakeable: boolean
 }
@@ -25,7 +26,9 @@ const FREE_LEAGUE = { free: true, priced: true, stakeable: true } as const
 const PAID_LEAGUE = { free: false, priced: true, stakeable: true } as const
 /** Served, predicted and priced in full — and outside the rule's measured scope. */
 const FORECAST_LEAGUE = { free: false, priced: true, stakeable: false } as const
-/** No odds market exists, so a prediction is all there can ever be. */
+/** Priced as well, with no past closing odds to measure the rule on. */
+const PRICED_CUP = { free: false, priced: true, stakeable: false } as const
+/** No odds market we use, so a prediction is all there can be. */
 const CUP = { free: false, priced: false, stakeable: false } as const
 
 /**
@@ -45,14 +48,27 @@ export const COMPETITIONS: Competition[] = [
   { id: 'TUR.SUPERLIG', name: 'Süper Lig', short: 'Süper Lig', ...PAID_LEAGUE },
   { id: 'POR.PRIMEIRA', name: 'Primeira Liga', short: 'Primeira Liga', ...FORECAST_LEAGUE },
   { id: 'NED.EREDIVISIE', name: 'Eredivisie', short: 'Eredivisie', ...FORECAST_LEAGUE },
-  { id: 'UEFA.UCL', name: 'Champions League', short: 'UCL', ...CUP },
-  { id: 'UEFA.UEL', name: 'Europa League', short: 'UEL', ...CUP },
+  { id: 'UEFA.UCL', name: 'Champions League', short: 'UCL', ...PRICED_CUP },
+  { id: 'UEFA.UEL', name: 'Europa League', short: 'UEL', ...PRICED_CUP },
   { id: 'ENG.FA_CUP', name: 'FA Cup', short: 'FA Cup', ...CUP },
-  { id: 'GER.DFB_POKAL', name: 'DFB-Pokal', short: 'DFB-Pokal', ...CUP },
+  { id: 'GER.DFB_POKAL', name: 'DFB-Pokal', short: 'DFB-Pokal', ...PRICED_CUP },
   { id: 'ITA.COPPA_ITALIA', name: 'Coppa Italia', short: 'Coppa Italia', ...CUP },
   { id: 'ESP.COPA_DEL_REY', name: 'Copa del Rey', short: 'Copa del Rey', ...CUP },
   { id: 'FRA.COUPE_DE_FRANCE', name: 'Coupe de France', short: 'Coupe de France', ...CUP },
 ]
+
+const CUPS: ReadonlySet<string> = new Set([
+  'UEFA.UCL',
+  'UEFA.UEL',
+  'ENG.FA_CUP',
+  'GER.DFB_POKAL',
+  'ITA.COPPA_ITALIA',
+  'ESP.COPA_DEL_REY',
+  'FRA.COUPE_DE_FRANCE',
+])
+
+/** A competition this table doesn't know is not called a league. */
+export const isLeague = (id: string): boolean => BY_ID.has(id) && !CUPS.has(id)
 
 const BY_ID = new Map(COMPETITIONS.map((competition) => [competition.id, competition]))
 

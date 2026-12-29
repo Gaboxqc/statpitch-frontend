@@ -90,8 +90,8 @@ function SelectionsTable({
   competitionId: string
 }) {
   // A competition with no market at all never reaches the table with rows in
-  // it, so the only case this separates is the priced league outside the
-  // rule's scope.
+  // it, so the only case this separates is the priced competition outside
+  // the rule's scope.
   const { isStakeable } = useCompetitionScope()
   const inScope = isStakeable(competitionId)
 

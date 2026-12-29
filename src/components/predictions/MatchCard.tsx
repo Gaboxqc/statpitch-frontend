@@ -133,8 +133,8 @@ function ForecastNote({ fixture }: { fixture: Fixture }) {
 
   // Strictly the gap between priced and stakeable, and only once the payload has
   // been given its say: a staked row above outranks this, because a scope that
-  // says otherwise is a table disagreeing with the day in front of it. A cup has
-  // no market at all and keeps its own, more specific reason below.
+  // says otherwise is a table disagreeing with the day in front of it. A
+  // cup without a market keeps its own, more specific reason below.
   if (isPriced(fixture.competition_id) && !isStakeable(fixture.competition_id)) {
     return (
       <p className={'eyebrow shrink-0 text-ink-subtle'} title={OUTSIDE_SCOPE.title}>

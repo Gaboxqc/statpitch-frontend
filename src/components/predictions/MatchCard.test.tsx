@@ -64,7 +64,9 @@ describe('MatchCard states', () => {
   // Never priced and priced-but-no-edge are both forecasts, and the reason is
   // the part that differs.
   it('distinguishes a fixture that was never priced', () => {
-    renderWithQuery(<MatchCard prediction={unpricedFixtureFixture} />)
+    renderWithQuery(
+      <MatchCard prediction={{ ...unpricedFixtureFixture, competition_id: 'ENG.FA_CUP' }} />,
+    )
 
     expect(within(card()).getByText('No odds')).toBeInTheDocument()
   })
@@ -73,21 +75,24 @@ describe('MatchCard states', () => {
    * The Eredivisie is served, predicted and priced in full, and a pick there never
    * carries a stake. "No pick" would be a true sentence that reads as a fault.
    */
-  it('never says "no pick" of a league it was never going to bet', async () => {
-    renderWithQuery(
-      <MatchCard
-        prediction={{
-          ...fixtureFixture,
-          competition_id: 'NED.EREDIVISIE',
-          selections: fixtureFixture.selections.map((row) => ({ ...row, stake_fraction: 0 })),
-        }}
-      />,
-    )
+  it.each(['NED.EREDIVISIE', 'UEFA.UCL', 'UEFA.UEL', 'GER.DFB_POKAL'])(
+    'never says "no pick" of %s, which it was never going to bet',
+    async (id) => {
+      renderWithQuery(
+        <MatchCard
+          prediction={{
+            ...fixtureFixture,
+            competition_id: id,
+            selections: fixtureFixture.selections.map((row) => ({ ...row, stake_fraction: 0 })),
+          }}
+        />,
+      )
 
-    expect(await within(card()).findByText('Experimental league')).toBeInTheDocument()
-    expect(within(card()).queryByText('No pick')).not.toBeInTheDocument()
-    expect(within(card()).queryByText('No odds')).not.toBeInTheDocument()
-  })
+      expect(await within(card()).findByText('Experimental competition')).toBeInTheDocument()
+      expect(within(card()).queryByText('No pick')).not.toBeInTheDocument()
+      expect(within(card()).queryByText('No odds')).not.toBeInTheDocument()
+    },
+  )
 
   it('names an Experimental pick, without a stake even if one arrives', async () => {
     const [home, ...rest] = fixtureFixture.selections

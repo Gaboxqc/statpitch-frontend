@@ -84,6 +84,6 @@ describe('useCompetitionScope', () => {
     vi.spyOn(service, 'getCompetitions').mockReturnValue(new Promise(() => null))
     renderWithQuery(<Probe id={'POR.PRIMEIRA'} />)
 
-    expect(screen.getByText('15/8/6 paid priced forecast-only')).toBeInTheDocument()
+    expect(screen.getByText('15/11/6 paid priced forecast-only')).toBeInTheDocument()
   })
 })
