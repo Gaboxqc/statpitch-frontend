@@ -70,9 +70,8 @@ describe('MatchCard states', () => {
   })
 
   /**
-   * The Eredivisie is served, predicted and priced in full, and can never
-   * produce a bet. "No pick" would be a true sentence that reads as a fault, on
-   * a league where no pick was ever possible.
+   * The Eredivisie is served, predicted and priced in full, and a pick there never
+   * carries a stake. "No pick" would be a true sentence that reads as a fault.
    */
   it('never says "no pick" of a league it was never going to bet', async () => {
     renderWithQuery(
@@ -85,9 +84,41 @@ describe('MatchCard states', () => {
       />,
     )
 
-    expect(await within(card()).findByText('Predictions only')).toBeInTheDocument()
+    expect(await within(card()).findByText('Experimental league')).toBeInTheDocument()
     expect(within(card()).queryByText('No pick')).not.toBeInTheDocument()
     expect(within(card()).queryByText('No odds')).not.toBeInTheDocument()
+  })
+
+  it('names an Experimental pick, without a stake even if one arrives', async () => {
+    const [home, ...rest] = fixtureFixture.selections
+    renderWithQuery(
+      <MatchCard
+        prediction={{
+          ...fixtureFixture,
+          competition_id: 'NED.EREDIVISIE',
+          selections: [{ ...home, evidence: 'experimental', shown: true }, ...rest],
+        }}
+      />,
+    )
+
+    expect(await within(card()).findByText('Experimental pick')).toBeInTheDocument()
+    expect(within(card()).queryByText(/%\s*stake$/)).not.toBeInTheDocument()
+  })
+
+  it('drops the stake of our own bet when the match has an Experimental pick', () => {
+    const [home, ...rest] = pickedFixtureFixture.selections
+    renderWithQuery(
+      <MatchCard
+        prediction={{
+          ...pickedFixtureFixture,
+          selections: [{ ...home, evidence: 'experimental', shown: true }, ...rest],
+        }}
+      />,
+    )
+
+    expect(within(card()).getByText('Experimental pick')).toBeInTheDocument()
+    expect(within(card()).getAllByText('No stake').length).toBeGreaterThan(0)
+    expect(within(card()).queryByText(/%\s*stake$/)).not.toBeInTheDocument()
   })
 
   it('leads a played fixture with the result', () => {

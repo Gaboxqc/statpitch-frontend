@@ -91,12 +91,11 @@ function PricingPage() {
       <div className={'mt-24 bg-card p-6 rounded-lg border border-line'}>
         <LiveRoi />
         {/* Counted from the API rather than from a table here, and three
-            numbers rather than two: "only priced competitions can produce a
-            selection" stopped being the whole truth when two priced leagues
-            turned out to sit outside the rule's measured scope. */}
+            numbers rather than two: in two of the priced leagues a pick is only
+            ever Experimental. */}
         <p className={'text-ink-subtle text-xs mt-4'}>
           {counts.total} competitions covered, {counts.priced} of them priced against a bookmaker
-          market, and {counts.stakeable} where a selection is possible at all.
+          market, and {counts.stakeable} where a pick can carry a stake.
         </p>
       </div>
       <div className={'mt-24 flex flex-col items-center gap-4 text-center'}>
@@ -104,7 +103,7 @@ function PricingPage() {
         <ExpandableCard
           title={'How is performance measured?'}
           description={
-            'Every selection is published before kick-off, staked at one unit, and settled against the closing result at the price actually available. The rolling 7- and 30-day ROI on the track record page is computed from that ledger, which is append-only. Three figures are always shown — 1X2 alone, all markets, and the StatPitch rule — because they are different strategies and averaging them would answer none of them. Past performance does not guarantee future results.'
+            'Every selection is published before kick-off, staked at one unit, and settled against the closing result at the price actually available. The rolling 7- and 30-day ROI on the track record page is computed from that ledger, which is append-only. Each strategy has its own figure — 1X2 alone, all markets, the StatPitch rule and its Experimental picks — because averaging them would answer none of them. Past performance does not guarantee future results.'
           }
         />
         <ExpandableCard

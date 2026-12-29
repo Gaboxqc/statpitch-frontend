@@ -68,6 +68,9 @@
      asked to. The equity curve direct-labels every line and dashes this one; the
      legend swatch is dashed to match. Colour is the last cue, not the only one. */
   --series-rule: #c4950d;
+  /* Experimental picks: grey on purpose, because no fourth hue separates either.
+     It is labelled and dotted like the one above is labelled and dashed. */
+  --series-experimental: #8b95a7;
 }
 
 @theme inline {
@@ -93,4 +96,5 @@
   --color-series-1x2: var(--series-1x2);
   --color-series-overall: var(--series-overall);
   --color-series-rule: var(--series-rule);
+  --color-series-experimental: var(--series-experimental);
 }

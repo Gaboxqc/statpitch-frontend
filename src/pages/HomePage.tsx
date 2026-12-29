@@ -141,9 +141,9 @@ function HomePage() {
         <p className={'mt-10 max-w-2xl text-sm text-ink-subtle'}>
           Of the <span className={'numeric text-ink-muted'}>{counts.total}</span> competitions
           covered, <span className={'numeric text-ink-muted'}>{counts.priced}</span> are priced
-          against a bookmaker market and{' '}
-          <span className={'numeric text-ink-muted'}>{counts.stakeable}</span> can produce a pick.
-          The rest are predicted in full, and say so.
+          against a bookmaker market and can have a pick. In{' '}
+          <span className={'numeric text-ink-muted'}>{counts.stakeable}</span> of those, a pick can
+          carry a stake. The rest are predicted in full, and say so.
         </p>
       </section>
 

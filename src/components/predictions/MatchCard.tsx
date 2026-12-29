@@ -9,7 +9,8 @@ import TeamCrest from '../ui/TeamCrest'
 import ConfidenceBadge from '../ui/ConfidenceBadge'
 import Upsell from '../ui/Upsell'
 import { useCompetitionScope } from '../../hooks/queries'
-import { OUTSIDE_SCOPE } from '../../constants/content'
+import { EVIDENCE, OUTSIDE_SCOPE } from '../../constants/content'
+import { hasExperimentalPick, hasStake } from '../../utils/evidence'
 import { buildPredictionView } from '../../utils/predictionView'
 import { hasFullDetail, hasProbabilities } from '../../utils/entitlement'
 import { formatDecimal, formatFraction, formatSignedFraction } from '../../utils/format'
@@ -66,6 +67,7 @@ function Verdict({ fixture, view }: { fixture: Fixture; view: PredictionView }) 
   if (view.state === 'locked' || view.winner === null) return <Upsell variant={'inline'} />
 
   if (view.state === 'actionable') {
+    const noStake = hasExperimentalPick(fixture)
     return (
       <div
         className={
@@ -79,7 +81,11 @@ function Verdict({ fixture, view }: { fixture: Fixture; view: PredictionView }) 
         <p className={'numeric text-sm font-semibold text-primary'}>
           {formatSignedFraction(view.bestMarket?.ev)} EV
         </p>
-        {view.bestMarket?.kelly ? (
+        {noStake ? (
+          <p className={'text-xs text-ink-muted'} title={EVIDENCE.experimental.detail}>
+            No stake
+          </p>
+        ) : view.bestMarket?.kelly ? (
           <p className={'numeric text-xs text-ink-muted'}>
             {formatFraction(view.bestMarket.kelly)} stake
           </p>
@@ -105,13 +111,22 @@ function ForecastNote({ fixture }: { fixture: Fixture }) {
 
   if (!hasFullDetail(fixture)) return null
 
-  if (fixture.selections.some((row) => row.stake_fraction > 0)) {
+  if (fixture.selections.some(hasStake)) {
     return (
       <p
         className={'eyebrow shrink-0 text-primary'}
         title={'StatPitch staked a selection here, though none of ours cleared the minimum'}
       >
         Value pick
+      </p>
+    )
+  }
+
+  // Named by its label, so that nobody takes it for a recommendation.
+  if (hasExperimentalPick(fixture)) {
+    return (
+      <p className={'eyebrow shrink-0 text-chart-3'} title={EVIDENCE.experimental.detail}>
+        Experimental pick
       </p>
     )
   }
@@ -186,7 +201,10 @@ function MatchCard({
 
         <div className={'flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1'}>
           <ConfidenceBadge fixture={prediction} />
-          {view.state === 'forecast' && <ForecastNote fixture={prediction} />}
+          {(view.state === 'forecast' ||
+            (view.state === 'actionable' && hasExperimentalPick(prediction))) && (
+            <ForecastNote fixture={prediction} />
+          )}
           <span className={'flex items-center gap-1 text-ink-subtle'}>
             <ClockIcon className={'h-4 w-4'} />
             <time

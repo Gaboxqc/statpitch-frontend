@@ -1,6 +1,6 @@
 import { formatSignedPercent } from '../../utils/format'
 import { MIN_BETS } from '../../utils/calibration'
-import { BASES, BASIS_DETAIL } from '../../constants/bases'
+import { BASIS_DETAIL, visibleRoi } from '../../constants/bases'
 import type { BasisRoi, WindowRoi } from '../../types/api'
 
 function Window({ label, roi }: { label: string; roi: WindowRoi }) {
@@ -53,15 +53,15 @@ function Window({ label, roi }: { label: string; roi: WindowRoi }) {
  * a fixed order so the comparison reads the same every time.
  */
 function RoiSummary({ roi }: { roi: BasisRoi[] }) {
-  const ordered = BASES.map((basis) => roi.find((entry) => entry.basis === basis)).filter(
-    (entry): entry is BasisRoi => entry !== undefined,
-  )
+  const ordered = visibleRoi(roi)
 
-  const ours = ordered.filter((entry) => entry.basis !== 'rule')
+  const ours = ordered.filter((entry) => entry.basis === '1x2' || entry.basis === 'overall')
 
   return (
     <div className={'flex flex-col gap-2'}>
-      <div className={'grid grid-cols-1 gap-4 md:grid-cols-3'}>
+      <div
+        className={`grid grid-cols-1 gap-4 ${ordered.length > 3 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}
+      >
         {ordered.map((entry) => (
           <section
             key={entry.basis}

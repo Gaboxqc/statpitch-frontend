@@ -7,7 +7,14 @@ import { renderWithQuery } from '../test/renderWithQuery'
 import * as accounts from '../services/accounts'
 import * as admin from '../services/admin'
 import * as predictions from '../services/predictions'
-import { competitionsFixture, performanceFixture, settledStatsFixture } from '../test/fixtures'
+import {
+  competitionsFixture,
+  performanceFixture,
+  settledBetFixture,
+  settledStatsFixture,
+  withExperimental,
+} from '../test/fixtures'
+import type { SettledBet, Stats } from '../types/api'
 import type { Account } from '../types/account'
 
 const READER: Account = {
@@ -102,6 +109,58 @@ describe('TrackRecordPage below Pro', () => {
   })
 })
 
+describe('TrackRecordPage and the pick labels', () => {
+  const settled = (basis: 'rule' | 'experimental', count: number) =>
+    Array.from({ length: count }, (_, id) => ({ ...settledBetFixture, id, basis }))
+
+  function mockPro(stats: Stats, items: SettledBet[]) {
+    mockSession({ ...READER, tier: 'pro' })
+    vi.spyOn(predictions, 'getStats').mockResolvedValue(stats)
+    vi.spyOn(predictions, 'getLedger').mockResolvedValue({ items, total: items.length })
+  }
+
+  it('shows a visitor how the picks did, each label apart', async () => {
+    mockSession(null)
+    renderWithQuery(<TrackRecordPage />)
+
+    expect(await screen.findByRole('region', { name: 'Proven picks' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Experimental picks' })).toBeInTheDocument()
+  })
+
+  it('works with an API that has no picks yet', async () => {
+    mockSession(null)
+    vi.spyOn(predictions, 'getPerformance').mockResolvedValue({
+      ...performanceFixture,
+      picks: undefined,
+    })
+    renderWithQuery(<TrackRecordPage />)
+
+    expect(await screen.findByText(/too early to judge: 37 of 450/i)).toBeInTheDocument()
+    expect(screen.queryByText(/betting picks/i)).not.toBeInTheDocument()
+  })
+
+  /** The chart pools every bet it is given, so the two labels would be added up. */
+  it('keeps Experimental picks out of the calibration chart', async () => {
+    mockPro(settledStatsFixture, [...settled('rule', 12), ...settled('experimental', 12)])
+    renderWithQuery(<TrackRecordPage />)
+
+    expect(await screen.findByText('12 of 20')).toBeInTheDocument()
+  })
+
+  it('offers the Experimental filter only once the API has the series', async () => {
+    mockPro(settledStatsFixture, [])
+    const { unmount } = renderWithQuery(<TrackRecordPage />)
+    const strategies = await screen.findByRole('combobox', { name: /strategy/i })
+    await screen.findByRole('heading', { name: 'StatPitch rule' })
+    expect(within(strategies).queryByRole('option', { name: 'Experimental' })).toBeNull()
+    unmount()
+
+    mockPro(withExperimental(0), [])
+    renderWithQuery(<TrackRecordPage />)
+    expect(await screen.findByRole('option', { name: 'Experimental' })).toBeInTheDocument()
+  })
+})
+
 describe('TrackRecordPage on Pro', () => {
   it('still reports a genuine failure as one', async () => {
     mockSession({ ...READER, tier: 'pro' })
@@ -141,14 +200,13 @@ describe('TrackRecordPage on Pro', () => {
     renderWithQuery(<TrackRecordPage />)
 
     expect(await screen.findAllByRole('alert')).not.toHaveLength(0)
-    expect(screen.getByText(/too early to judge/i)).toBeInTheDocument()
+    expect(screen.getByText(/too early to judge: 37 of 450/i)).toBeInTheDocument()
   })
 
   /**
-   * The ledger holds settled bets. A competition the rule was never measured on
-   * cannot put one there, so offering it is a filter guaranteed to come back
-   * empty — which reads as a hole in the record rather than as a league that
-   * was never in it.
+   * The ledger holds settled bets. A competition without prices cannot put one
+   * there, so offering it is a filter guaranteed to come back empty — which reads
+   * as a hole in the record. The Eredivisie can, with an Experimental pick.
    */
   it('offers only competitions a settled bet could have come from', async () => {
     mockSession({ ...READER, tier: 'pro' })
@@ -159,7 +217,7 @@ describe('TrackRecordPage on Pro', () => {
 
     const select = await screen.findByRole('combobox', { name: /competition/i })
     expect(await within(select).findByRole('option', { name: 'Süper Lig' })).toBeInTheDocument()
-    expect(within(select).queryByRole('option', { name: 'Eredivisie' })).not.toBeInTheDocument()
+    expect(within(select).getByRole('option', { name: 'Eredivisie' })).toBeInTheDocument()
     expect(
       within(select).queryByRole('option', { name: 'Champions League' }),
     ).not.toBeInTheDocument()

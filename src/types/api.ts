@@ -28,7 +28,7 @@ export type PredictionSource = 'fitted_goal_model' | 'elo-poisson'
 export type DayKey = 'yesterday' | 'today' | 'tomorrow'
 
 /**
- * The three selection strategies the ledger tracks. They are never averaged
+ * The selection strategies the ledger tracks. They are never averaged
  * together — each answers a different question, and a mean of them answers none.
  *
  * `1x2` and `overall` are ours, picked on our own Kelly. `rule` is StatPitch's,
@@ -36,8 +36,10 @@ export type DayKey = 'yesterday' | 'today' | 'tomorrow'
  * ship upstream only the 1X2 family carries a price, so `1x2` and `overall`
  * select the same row every time and their figures will match: that is expected,
  * not a finding, and nothing should invite the reader to interpret the gap.
+ *
+ * `experimental` is that same rule in leagues where it has no evidence yet.
  */
-export type Basis = '1x2' | 'overall' | 'rule'
+export type Basis = '1x2' | 'overall' | 'rule' | 'experimental'
 
 /** One scoreline from the model's top-10 distribution. Shape taken from a live payload. */
 export interface CorrectScore {
@@ -127,6 +129,13 @@ export interface Selection {
    * every row here was priced and graded, only these are a recommendation.
    */
   stake_fraction: number
+  /**
+   * `proven` or `experimental` on a pick, null on anything else and on rows from
+   * before the labels. Read it through `utils/evidence`, which never guesses.
+   */
+  evidence?: string | null
+  /** Whether it is among the day's picks. A pick can be recorded and not shown. */
+  shown?: boolean | null
   /** Why a zero-stake row was refused, in plain prose. Null, not always an array. */
   reasons: string[] | null
 
@@ -354,8 +363,8 @@ export type Fixture = TeaserFixture | FreeFixture | FullFixture
  * Eredivisie and Süper Lig arrived, and they have come apart since:
  * `free_tier` is a pricing promise that deliberately did not widen, `priced`
  * means a market exists to quote against, and `stakeable` means the selection
- * rule was measured to earn there. Two leagues are priced and never stakeable,
- * which is a measured result rather than missing coverage.
+ * rule was measured to earn there. Two leagues are priced and not stakeable:
+ * their picks are Experimental and never carry a stake.
  *
  * None of the three can be worked out from the others, and no reason code
  * separates an unstakeable league from a quiet day — both come back as
@@ -400,7 +409,10 @@ export interface BetPick extends Selection {
  */
 export interface BetsToday {
   match_date: string
+  /** The picks with a stake. `count` and `total_exposure` are about these only. */
   bets: BetPick[]
+  /** Picks from leagues without evidence. Never a stake, never a recommendation. */
+  experimental?: BetPick[]
   /** Length of `bets` after tier scoping. */
   count: number
 
@@ -427,8 +439,10 @@ export interface BetsToday {
   /** Which limit stopped more picks being taken. */
   binding_constraint: string | null
 
-  /** Selections priced and graded across the whole card. */
+  /** Selections graded, including those no bookmaker has priced yet. */
   assessed: number
+  /** How many of today's outcomes had a real bookmaker price. */
+  prices_checked?: number
   /** How many cleared the rule — not all of them were staked. */
   qualified_by_rule: number
   /** Sum of stake fractions. Tiny by design. */
@@ -526,12 +540,36 @@ export interface CompetitionPerformance extends PerformanceTotals {
   competition_id: string
 }
 
+/** How the picks of one label did, one unit on each. Averages are null, never zero. */
+export interface PickTotals {
+  /** Every recorded pick, including those that weren't shown. */
+  picks: number
+  /** Finished, with a closing price to compare with. */
+  settled: number
+  /** How much they beat the closing price. A fraction: 0.006 is 0.6%. */
+  average_gain: number | null
+  /** Two standard errors of `average_gain`. */
+  gain_margin: number | null
+  profit_units: number | null
+  average_return: number | null
+  minimum_reached: boolean
+}
+
+/** Side by side on purpose. Nothing may add the two together. */
+export interface PickRecord {
+  minimum_picks: number
+  proven: PickTotals
+  experimental: PickTotals
+}
+
 /** The public totals. `total` is null until the first copy exists, unlike 0 matches. */
 export interface Performance {
   updated_at: string | null
   minimum_matches: number | null
   total: PerformanceTotals | null
   by_competition: CompetitionPerformance[]
+  /** Null until the first copy that has them. */
+  picks?: PickRecord | null
 }
 
 /** One banked bet. Append-only and permanent, unlike the fixture it came from. */

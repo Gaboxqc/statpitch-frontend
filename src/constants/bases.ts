@@ -1,19 +1,20 @@
-import type { Basis } from '../types/api'
+import type { Basis, BasisRoi } from '../types/api'
 
 /**
- * The three strategies, in the order they are always shown.
+ * The strategies, in the order they are always shown.
  *
  * Enumerated once because the compiler cannot check an array the way it checks
  * a `Record<Basis, …>` — the curve builder and the URL guard both listed two
  * bases and went on compiling when a third arrived.
  */
-export const BASES: Basis[] = ['1x2', 'overall', 'rule']
+export const BASES: Basis[] = ['1x2', 'overall', 'rule', 'experimental']
 
 /** Short form, for a table cell or a chart legend. */
 export const BASIS_LABELS: Record<Basis, string> = {
   '1x2': '1X2',
   overall: 'Overall',
   rule: 'Rule',
+  experimental: 'Experimental',
 }
 
 /** What each strategy actually is, wherever there is room to say it. */
@@ -33,4 +34,19 @@ export const BASIS_DETAIL: Record<Basis, { title: string; blurb: string }> = {
     title: 'StatPitch rule',
     blurb: "StatPitch's own pick, taken where a book's price disagrees with the benchmark.",
   },
+  experimental: {
+    title: 'Experimental',
+    blurb: 'The same rule in leagues where it has no evidence yet. Never a recommended stake.',
+  },
+}
+
+/**
+ * The returns worth a box, in their fixed order. Experimental picks are rare, so
+ * theirs waits for a settled one instead of standing empty for months. A series
+ * this version has never heard of is left out rather than breaking the page.
+ */
+export function visibleRoi(roi: BasisRoi[]): BasisRoi[] {
+  return BASES.flatMap((basis) => roi.filter((entry) => entry.basis === basis)).filter(
+    (entry) => entry.basis !== 'experimental' || entry.month.bets > 0,
+  )
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import RoiSummary from './RoiSummary'
-import { emptyStatsFixture, settledStatsFixture } from '../../test/fixtures'
+import { emptyStatsFixture, settledStatsFixture, withExperimental } from '../../test/fixtures'
 
 describe('RoiSummary', () => {
   it('shows every strategy rather than one blended figure', () => {
@@ -39,6 +39,15 @@ describe('RoiSummary', () => {
     expect(screen.getAllByText('—')).toHaveLength(6)
     expect(screen.getAllByText(/no bets settled yet/i)).toHaveLength(6)
     expect(screen.queryByText('+0.0%')).not.toBeInTheDocument()
+  })
+
+  it('gives Experimental picks a box once one has settled, and not before', () => {
+    const { rerender } = render(<RoiSummary roi={withExperimental(0).roi} />)
+    expect(screen.queryByRole('heading', { name: 'Experimental' })).not.toBeInTheDocument()
+
+    rerender(<RoiSummary roi={withExperimental(1).roi} />)
+    expect(screen.getByRole('heading', { name: 'Experimental' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'StatPitch rule' })).toBeInTheDocument()
   })
 
   it('reports the bets behind each figure', () => {

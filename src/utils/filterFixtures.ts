@@ -1,4 +1,5 @@
 import { hasFullDetail, hasProbabilities } from './entitlement'
+import { hasStake, isExperimentalPick } from './evidence'
 import type { Basis, DayKey, Fixture, ThreeDayWindow } from '../types/api'
 
 /**
@@ -25,7 +26,7 @@ export interface FilterOptions {
 /**
  * What it means for a fixture to carry a selection, per strategy.
  *
- * These are not narrower and wider views of one thing — they are three
+ * These are not narrower and wider views of one thing — they are
  * different strategies over the same fixtures, so a fixture can qualify under
  * one and not another. `rule` reads StatPitch's own priced rows: above zero is
  * a recommendation, and everything else on the card was assessed and declined.
@@ -33,8 +34,8 @@ export interface FilterOptions {
 const CARRIES_A_PICK: Record<Basis, (fixture: Fixture) => boolean> = {
   '1x2': (fixture) => hasFullDetail(fixture) && fixture.best_bet !== null,
   overall: (fixture) => hasFullDetail(fixture) && fixture.best_overall_bet !== null,
-  rule: (fixture) =>
-    hasFullDetail(fixture) && fixture.selections.some((row) => row.stake_fraction > 0),
+  rule: (fixture) => hasFullDetail(fixture) && fixture.selections.some(hasStake),
+  experimental: (fixture) => hasFullDetail(fixture) && fixture.selections.some(isExperimentalPick),
 }
 
 /**

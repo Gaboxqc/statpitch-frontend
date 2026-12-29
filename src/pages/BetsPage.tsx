@@ -5,11 +5,14 @@ import TeamCrest from '../components/ui/TeamCrest'
 import { useBetsToday, useCompetitionScope } from '../hooks/queries'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { isPaymentRequired } from '../services/api'
-import { formatDecimal, formatFraction, formatSignedFraction } from '../utils/format'
+import { formatCount, formatDecimal, formatFraction, formatSignedFraction } from '../utils/format'
 import { displayName } from '../utils/teamName'
 import { fixtureCompetition } from '../constants/competitions'
 import { describeKickoffLong } from '../utils/datetime'
+import { evidenceOf, hasStake } from '../utils/evidence'
 import { humanise } from '../utils/humanise'
+import EvidenceBadge from '../components/ui/EvidenceBadge'
+import { EVIDENCE, RULE_UNDER_TEST, ruleStatus } from '../constants/content'
 import type { BetPick, BetsToday } from '../types/api'
 
 /** Only strings are rendered: these fields ride in untyped objects on the wire. */
@@ -40,9 +43,9 @@ function Caveat({ text }: { text: string }) {
 function Context({ bets }: { bets: BetsToday }) {
   const figures = [
     {
-      label: 'Assessed',
-      value: bets.assessed,
-      hint: 'Selections priced and graded across the card',
+      label: 'Prices checked',
+      value: bets.prices_checked ?? bets.assessed,
+      hint: 'Outcomes of today’s matches with a bookmaker price',
     },
     {
       label: 'Cleared the rule',
@@ -83,6 +86,7 @@ function Context({ bets }: { bets: BetsToday }) {
  */
 function Pick({ pick }: { pick: BetPick }) {
   const competition = fixtureCompetition(pick)
+  const staked = hasStake(pick)
   // A pick carries no `date_confirmed` of its own, but a `commence_time` is only
   // ever set once a real instant exists — so its presence is the same signal.
   const kickoff = describeKickoffLong({
@@ -99,9 +103,14 @@ function Pick({ pick }: { pick: BetPick }) {
   ]
 
   return (
-    <li className={'flex flex-col gap-3 rounded-lg border border-primary/40 bg-card p-4'}>
+    <li
+      className={`flex flex-col gap-3 rounded-lg border bg-card p-4 ${staked ? 'border-primary/40' : 'border-line'}`}
+    >
       <div className={'flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted'}>
-        <span className={'truncate'}>{competition.short}</span>
+        <span className={'flex min-w-0 items-center gap-2'}>
+          <span className={'truncate'}>{competition.short}</span>
+          <EvidenceBadge pick={pick} />
+        </span>
         <time dateTime={kickoff.dateTime} className={'numeric'}>
           {kickoff.text}
         </time>
@@ -123,18 +132,20 @@ function Pick({ pick }: { pick: BetPick }) {
         </ul>
 
         <div
-          className={
-            'flex shrink-0 flex-col items-end gap-0.5 rounded-md border border-primary/40 bg-primary/10 px-3 py-2'
-          }
+          className={`flex shrink-0 flex-col items-end gap-0.5 rounded-md border px-3 py-2 ${
+            staked ? 'border-primary/40 bg-primary/10' : 'border-line bg-secondary'
+          }`}
         >
           {/* "Value pick", never "model pick": this comes from a price
               disagreement, not from the model out-predicting the market. */}
-          <span className={'eyebrow text-primary'}>Value pick</span>
+          <span className={`eyebrow ${staked ? 'text-primary' : 'text-ink-subtle'}`}>
+            {staked ? 'Value pick' : 'To follow only'}
+          </span>
           <span className={'text-sm font-semibold text-ink'}>
             {pick.description ?? pick.selection}
           </span>
           <span className={'numeric text-xs text-ink-muted'}>
-            {formatFraction(pick.stake_fraction)} stake
+            {staked ? `${formatFraction(pick.stake_fraction)} stake` : 'No stake'}
           </span>
         </div>
       </div>
@@ -183,41 +194,56 @@ function ScopeLine({ competitions }: { competitions: string[] | null }) {
     <p className={'text-2xs text-ink-subtle'}>
       {competitions.length === 0
         ? 'No competition was in the selection rule’s scope today.'
-        : `In scope: ${competitions.map(shortName).join(' · ')}`}
+        : `Stakes only in: ${competitions.map(shortName).join(' · ')}`}
     </p>
   )
 }
 
+/** What is known about why today has no bet, or null when nothing certain is. */
+function whyNoBet(bets: BetsToday): string | null {
+  const checked = bets.prices_checked
+  if (checked === undefined) return null
+  if (checked > 0)
+    return `${formatCount(checked)} ${checked === 1 ? 'price' : 'prices'} checked, none good enough for a stake.`
+  return bets.empty_because?.fixtures_today === 0
+    ? 'There are no matches today.'
+    : 'No bookmaker prices have arrived for today’s matches.'
+}
+
 /**
- * A day with nothing on it, which is the common case: at most three picks a day
- * across every competition, and most days none.
+ * A day without a stake, which is the common case and not an error.
  *
- * The API says why in prose and again as a structured cause. The most frequent
- * is `fixtures_today_carry_no_price` — there are matches today, the feed simply
- * has not published their block yet. None of that is an error, and none of it
- * should read as one.
+ * "No bet" is a finding, so it needs today's data behind it. Until the daily
+ * copy has arrived nothing is known, and the page says that instead.
  */
-function EmptyDay({ bets }: { bets: BetsToday }) {
-  const cause = asText(bets.empty_because?.cause)
+function NoBet({ bets }: { bets: BetsToday }) {
+  const ready = bets.synced_at !== null
+  const why = ready ? whyNoBet(bets) : 'They arrive once a day. Please check again later.'
 
   return (
-    <div className={'flex flex-col gap-4'}>
-      <div className={'flex flex-col gap-2 rounded-lg border border-line bg-card px-4 py-5'}>
-        <p className={'text-sm text-ink'}>{bets.reason ?? 'No picks today.'}</p>
-        {cause !== null && <p className={'text-xs text-ink-subtle'}>{humanise(cause)}</p>}
-        {/* Which limit stopped more being taken — the reader's next question
-            once they know today produced nothing. */}
-        {bets.binding_constraint !== null && (
-          <p className={'text-xs text-ink-subtle'}>
-            Limited by {humanise(bets.binding_constraint).toLowerCase()}.
-          </p>
-        )}
-      </div>
-
-      {/* The counts still matter on an empty day: they are the difference
-          between "nothing was worth backing" and "nothing was looked at". */}
-      {bets.assessed > 0 && <Context bets={bets} />}
+    <div className={'flex flex-col gap-2 rounded-lg border border-line bg-card px-4 py-5'}>
+      <p className={'text-sm font-semibold text-ink'}>
+        {ready ? 'No bet today.' : 'Today’s picks aren’t ready yet.'}
+      </p>
+      {why !== null && <p className={'text-sm text-ink-muted'}>{why}</p>}
+      {/* Which limit stopped more being taken — the reader's next question
+          once they know today produced nothing. */}
+      {ready && bets.binding_constraint !== null && (
+        <p className={'text-xs text-ink-subtle'}>
+          Limited by {humanise(bets.binding_constraint).toLowerCase()}.
+        </p>
+      )}
     </div>
+  )
+}
+
+function PickList({ picks }: { picks: BetPick[] }) {
+  return (
+    <ul className={'flex flex-col gap-4'}>
+      {picks.map((pick) => (
+        <Pick key={`${pick.fixture_id}-${pick.selection}`} pick={pick} />
+      ))}
+    </ul>
   )
 }
 
@@ -226,6 +252,10 @@ function BetsPage() {
   const { bets, loading, error } = useBetsToday()
 
   const paywalled = isPaymentRequired(error)
+  const experimental = bets?.experimental ?? []
+  const hasPick = bets !== null && bets.bets.length + experimental.length > 0
+  const caveat =
+    bets?.selection_rule_status === 'experimental' ? RULE_UNDER_TEST.caveat : (bets?.caveat ?? null)
 
   const rule = [
     asText(bets?.selection_rule?.reference) !== null &&
@@ -263,20 +293,31 @@ function BetsPage() {
         <>
           {/* Above the picks, never below: a pick read without it claims more
               than the evidence supports. */}
-          {bets.bets.length > 0 && bets.caveat !== null && <Caveat text={bets.caveat} />}
+          {hasPick && caveat !== null && <Caveat text={caveat} />}
 
-          {bets.bets.length === 0 ? (
-            <EmptyDay bets={bets} />
-          ) : (
-            <>
-              <ul className={'flex flex-col gap-4'}>
-                {bets.bets.map((pick) => (
-                  <Pick key={`${pick.fixture_id}-${pick.selection}`} pick={pick} />
-                ))}
-              </ul>
-              <Context bets={bets} />
-            </>
+          {bets.bets.some((pick) => evidenceOf(pick) === 'proven') && (
+            <p className={'text-sm text-ink-muted'}>
+              <span className={'font-semibold text-ink'}>{EVIDENCE.proven.label}:</span>{' '}
+              {EVIDENCE.proven.detail}
+            </p>
           )}
+
+          {bets.bets.length > 0 ? <PickList picks={bets.bets} /> : <NoBet bets={bets} />}
+
+          {/* A section of their own, so that nobody takes one for a recommendation. */}
+          {experimental.length > 0 && (
+            <section className={'flex flex-col gap-4'}>
+              <div className={'flex flex-col gap-1'}>
+                <h2 className={'text-sm font-semibold text-ink'}>Experimental picks</h2>
+                <p className={'text-sm text-ink-muted'}>{EVIDENCE.experimental.detail}</p>
+              </div>
+              <PickList picks={experimental} />
+            </section>
+          )}
+
+          {/* The counts still matter on an empty day: they are the difference
+              between "nothing was worth backing" and "nothing was looked at". */}
+          {(bets.bets.length > 0 || (bets.prices_checked ?? 0) > 0) && <Context bets={bets} />}
 
           <footer className={'flex flex-col gap-2 border-t border-line pt-4'}>
             {bets.disclaimer !== null && (
@@ -284,8 +325,7 @@ function BetsPage() {
             )}
             {bets.selection_rule_status !== null && (
               <p className={'text-2xs text-ink-subtle'}>
-                Selection rule: {bets.selection_rule_status}
-                {bets.config_status !== null && ` · config ${bets.config_status}`}
+                Selection rule: {ruleStatus(bets.selection_rule_status)}
                 {bets.model_version !== null && ` · model ${bets.model_version}`}
               </p>
             )}

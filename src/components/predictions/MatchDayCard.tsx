@@ -19,7 +19,8 @@ import {
   shortModelVersion,
 } from '../../utils/format'
 import { fixtureCompetition } from '../../constants/competitions'
-import { OUTSIDE_SCOPE } from '../../constants/content'
+import { EVIDENCE, OUTSIDE_SCOPE } from '../../constants/content'
+import { hasExperimentalPick, hasStake } from '../../utils/evidence'
 import { displayName } from '../../utils/teamName'
 import { describeKickoffLong } from '../../utils/datetime'
 import type { DayKey } from '../../types/api'
@@ -73,6 +74,7 @@ function MatchDayCard() {
   const kickoff = describeKickoffLong(prediction)
   // Everything the market paid for: xG, the pick, and why there is not one.
   const full = hasFullDetail(prediction) ? prediction : null
+  const experimental = hasExperimentalPick(prediction)
 
   return (
     <div className={'border border-line bg-card rounded-lg'}>
@@ -205,25 +207,31 @@ function MatchDayCard() {
                 <div className={'text-center'}>
                   <p className={'eyebrow text-ink-subtle mb-1'}>Kelly stake</p>
                   <p className={'numeric text-sm font-semibold'}>
-                    {formatFraction(bestMarket?.kelly)}
+                    {experimental ? 'No stake' : formatFraction(bestMarket?.kelly)}
                   </p>
                 </div>
               </div>
             </div>
           ) : (
             full && (
-              // Three different reasons produce no pick, and they mean
+              // This box is about our own picks, so one from the rule is named
+              // first: denying it would contradict Today's picks. Past that,
+              // three different reasons produce no pick, and they mean
               // different things: the competition is priced but was never in
               // the rule's scope, or there was no market to bet into, or there
               // was a market with no edge in it. The first is about the league,
               // and is checked first only for a competition that is priced —
               // a cup keeps the more specific reason.
               <p className={'mt-6 text-xs text-ink-subtle border border-line rounded-lg px-4 py-3'}>
-                {isPriced(full.competition_id) && !isStakeable(full.competition_id)
-                  ? OUTSIDE_SCOPE.body
-                  : full.odds_coverage
-                    ? 'Priced, but no selection cleared the minimum stake. Prediction only.'
-                    : 'No odds matched this fixture, so nothing can be priced. Prediction only.'}
+                {full.selections.some(hasStake)
+                  ? 'StatPitch has a value pick on this match. It is in the market breakdown below.'
+                  : experimental
+                    ? `Experimental pick. ${EVIDENCE.experimental.detail}`
+                    : isPriced(full.competition_id) && !isStakeable(full.competition_id)
+                      ? OUTSIDE_SCOPE.body
+                      : full.odds_coverage
+                        ? 'Priced, but no selection cleared the minimum stake. Prediction only.'
+                        : 'No odds matched this fixture, so nothing can be priced. Prediction only.'}
               </p>
             )
           )}
