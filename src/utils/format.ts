@@ -55,6 +55,13 @@ export function formatDecimal(value: unknown, decimals = 2): string {
   return parsed === null ? FALLBACK : parsed.toFixed(decimals)
 }
 
+/** A signed decimal, for a difference whose direction is the point. */
+export function formatSignedDecimal(value: unknown, decimals = 2): string {
+  const parsed = toNumber(value)
+  if (parsed === null) return FALLBACK
+  return `${parsed >= 0 ? '+' : ''}${parsed.toFixed(decimals)}`
+}
+
 /**
  * The publishable part of a model version. The API sends
  * `goals-20260813-bb07c99e`: a family, the date it was fitted, and the commit

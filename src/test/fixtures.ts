@@ -2,6 +2,8 @@ import type {
   CompetitionInfo,
   FreeFixture,
   FullFixture,
+  Performance,
+  PerformanceTotals,
   Selection,
   SettledBet,
   Stats,
@@ -628,3 +630,48 @@ export const competitionsFixture: CompetitionInfo[] = [
     stakeable: false,
   }),
 ]
+
+/** What the API answers until the first match is scored. */
+export const emptyTotalsFixture: PerformanceTotals = {
+  matches: 0,
+  log_loss: null,
+  brier: null,
+  matches_with_odds: 0,
+  market_log_loss: null,
+  gap: null,
+  gap_margin: null,
+  minimum_reached: false,
+}
+
+/**
+ * Made-up totals. Two matches have no closing odds, so `log_loss` minus
+ * `market_log_loss` is deliberately not the gap.
+ */
+export const totalsFixture: PerformanceTotals = {
+  matches: 39,
+  log_loss: 1.05,
+  brier: 0.61,
+  matches_with_odds: 37,
+  market_log_loss: 0.98,
+  gap: 0.012,
+  gap_margin: 0.0402,
+  minimum_reached: false,
+}
+
+export const performanceFixture: Performance = {
+  updated_at: '2026-12-28T22:56:07.739122',
+  minimum_matches: 450,
+  total: totalsFixture,
+  by_competition: [
+    { competition_id: 'ENG.PL', ...totalsFixture, matches: 38, matches_with_odds: 36 },
+    {
+      competition_id: 'ITA.SERIEA',
+      ...totalsFixture,
+      matches: 1,
+      matches_with_odds: 1,
+      market_log_loss: 1,
+      gap: -0.05,
+      gap_margin: null,
+    },
+  ],
+}

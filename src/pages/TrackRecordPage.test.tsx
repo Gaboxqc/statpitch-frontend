@@ -1,12 +1,29 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { AxiosError } from 'axios'
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 import TrackRecordPage from './TrackRecordPage'
 import { renderWithQuery } from '../test/renderWithQuery'
 import * as accounts from '../services/accounts'
+import * as admin from '../services/admin'
 import * as predictions from '../services/predictions'
-import { competitionsFixture, settledStatsFixture } from '../test/fixtures'
+import { competitionsFixture, performanceFixture, settledStatsFixture } from '../test/fixtures'
+import type { Account } from '../types/account'
+
+const READER: Account = {
+  email: 'reader@example.com',
+  tier: 'free',
+  tier_expires_at: null,
+  trial_used: false,
+  email_verified: false,
+  last_login_at: null,
+  csrf_token: 'issued-token',
+}
+
+function mockSession(account: Account | null) {
+  vi.spyOn(accounts, 'getMe').mockResolvedValue(account)
+  vi.spyOn(admin, 'getAdmin').mockResolvedValue(null)
+}
 
 function apiError(status: number, detail: string): AxiosError {
   const config = {} as InternalAxiosRequestConfig
@@ -21,7 +38,7 @@ function apiError(status: number, detail: string): AxiosError {
 
 /** Every route this page reads is Pro, so below Pro they all refuse together. */
 function mockPaywalled() {
-  vi.spyOn(accounts, 'getMe').mockResolvedValue(null)
+  mockSession(READER)
   vi.spyOn(predictions, 'getStats').mockRejectedValue(
     apiError(402, 'This is a Pro feature. Upgrade to see it.'),
   )
@@ -30,7 +47,32 @@ function mockPaywalled() {
   )
 }
 
+beforeEach(() => {
+  vi.spyOn(predictions, 'getPerformance').mockResolvedValue(performanceFixture)
+  vi.spyOn(predictions, 'getCompetitions').mockResolvedValue([])
+})
 afterEach(() => vi.restoreAllMocks())
+
+describe('TrackRecordPage for a visitor', () => {
+  it('shows the totals, and one box about what Pro adds', async () => {
+    mockSession(null)
+    renderWithQuery(<TrackRecordPage />)
+
+    expect(await screen.findByText(/too early to judge: 37 of 450/i)).toBeInTheDocument()
+    expect(await screen.findByText(/settled record is part of pro/i)).toBeInTheDocument()
+  })
+
+  it('never asks the Pro routes', async () => {
+    mockSession(null)
+    const stats = vi.spyOn(predictions, 'getStats')
+    const ledger = vi.spyOn(predictions, 'getLedger')
+    renderWithQuery(<TrackRecordPage />)
+
+    await screen.findByText(/settled record is part of pro/i)
+    expect(stats).not.toHaveBeenCalled()
+    expect(ledger).not.toHaveBeenCalled()
+  })
+})
 
 describe('TrackRecordPage below Pro', () => {
   it('answers the paywall once rather than section by section', async () => {
@@ -62,7 +104,7 @@ describe('TrackRecordPage below Pro', () => {
 
 describe('TrackRecordPage on Pro', () => {
   it('still reports a genuine failure as one', async () => {
-    vi.spyOn(accounts, 'getMe').mockResolvedValue(null)
+    mockSession({ ...READER, tier: 'pro' })
     vi.spyOn(predictions, 'getStats').mockRejectedValue(apiError(502, 'Upstream is unreachable.'))
     vi.spyOn(predictions, 'getLedger').mockResolvedValue({ items: [], total: 0 })
     renderWithQuery(<TrackRecordPage />)
@@ -72,13 +114,34 @@ describe('TrackRecordPage on Pro', () => {
   })
 
   it('shows the record when the API hands it over', async () => {
-    vi.spyOn(accounts, 'getMe').mockResolvedValue(null)
+    mockSession({ ...READER, tier: 'pro' })
     vi.spyOn(predictions, 'getStats').mockResolvedValue(settledStatsFixture)
     vi.spyOn(predictions, 'getLedger').mockResolvedValue({ items: [], total: 0 })
     renderWithQuery(<TrackRecordPage />)
 
     expect(await screen.findByText(/return on investment/i)).toBeVisible()
     expect(screen.queryByText(/part of pro/i)).not.toBeInTheDocument()
+  })
+
+  it('keeps the settled record when the public totals fail', async () => {
+    mockSession({ ...READER, tier: 'pro' })
+    vi.spyOn(predictions, 'getPerformance').mockRejectedValue(apiError(500, 'Broken.'))
+    vi.spyOn(predictions, 'getStats').mockResolvedValue(settledStatsFixture)
+    vi.spyOn(predictions, 'getLedger').mockResolvedValue({ items: [], total: 0 })
+    renderWithQuery(<TrackRecordPage />)
+
+    expect(await screen.findByText(/no settled bets match/i)).toBeInTheDocument()
+    expect(await screen.findAllByRole('alert')).toHaveLength(1)
+  })
+
+  it('keeps the public totals when the settled record fails', async () => {
+    mockSession({ ...READER, tier: 'pro' })
+    vi.spyOn(predictions, 'getStats').mockRejectedValue(apiError(502, 'Down.'))
+    vi.spyOn(predictions, 'getLedger').mockRejectedValue(apiError(502, 'Down.'))
+    renderWithQuery(<TrackRecordPage />)
+
+    expect(await screen.findAllByRole('alert')).not.toHaveLength(0)
+    expect(screen.getByText(/too early to judge/i)).toBeInTheDocument()
   })
 
   /**
@@ -88,7 +151,7 @@ describe('TrackRecordPage on Pro', () => {
    * was never in it.
    */
   it('offers only competitions a settled bet could have come from', async () => {
-    vi.spyOn(accounts, 'getMe').mockResolvedValue(null)
+    mockSession({ ...READER, tier: 'pro' })
     vi.spyOn(predictions, 'getStats').mockResolvedValue(settledStatsFixture)
     vi.spyOn(predictions, 'getLedger').mockResolvedValue({ items: [], total: 0 })
     vi.spyOn(predictions, 'getCompetitions').mockResolvedValue(competitionsFixture)

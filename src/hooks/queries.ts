@@ -7,6 +7,7 @@ import {
   getFixture,
   getFixtures,
   getLedger,
+  getPerformance,
   getStats,
   getWindow,
 } from '../services/predictions'
@@ -219,6 +220,15 @@ export function useFixture(id: number | null) {
   })
 
   return { fixture: data ?? null, loading: isLoading, error }
+}
+
+export function usePerformance() {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['performance'],
+    queryFn: ({ signal }) => getPerformance(signal),
+  })
+
+  return { performance: data ?? null, loading: isLoading, error }
 }
 
 export function useStats() {

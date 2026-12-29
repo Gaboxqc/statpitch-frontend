@@ -60,7 +60,7 @@ const router = createBrowserRouter(
         { index: true, element: <HomePage /> },
         { path: 'predictions', element: signedIn(<PredictionsPage />) },
         { path: 'fixture/:id', element: signedIn(<FixturePage />) },
-        { path: 'track-record', element: signedIn(<TrackRecordPage />) },
+        { path: 'track-record', element: withFallback(<TrackRecordPage />) },
         { path: 'bets', element: signedIn(<BetsPage />) },
         { path: 'pricing', element: withFallback(<PricingPage />) },
         { path: 'account', element: signedIn(<AccountPage />) },

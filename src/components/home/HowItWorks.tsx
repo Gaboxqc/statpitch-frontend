@@ -29,7 +29,7 @@ const STEPS = [
   },
   {
     title: 'Keep the record',
-    body: 'Every pick is logged before kick-off and settled at the price that was on offer. Each fixture shows its final score against the forecast, and return, hit rate and calibration are public on the track record, losing runs included.',
+    body: 'Every pick is logged before kick-off and settled at the price that was on offer. Each fixture shows its final score against the forecast, and the track record is open to everyone: how every scored prediction compares with the closing odds, good or bad. Settled bets and returns are part of Pro.',
     screen: SCREENS.record,
   },
 ]

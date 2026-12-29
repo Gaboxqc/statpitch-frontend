@@ -7,6 +7,7 @@ import type {
   FixtureQuery,
   LedgerQuery,
   Page,
+  Performance,
   SettledBet,
   Stats,
   ThreeDayWindow,
@@ -83,6 +84,10 @@ export const getFixture = (id: number, signal?: AbortSignal): Promise<Fixture | 
 
 export const getStats = (signal?: AbortSignal): Promise<Stats> =>
   api.get<Stats>('/stats', { signal }).then((res) => res.data)
+
+/** Totals only, and open to everyone. The settled bets behind `/ledger` are not. */
+export const getPerformance = (signal?: AbortSignal): Promise<Performance> =>
+  api.get<Performance>('/performance', { signal }).then((res) => res.data)
 
 /** The permanent record. Newest first, and the only paginated collection. */
 export const getLedger = async (

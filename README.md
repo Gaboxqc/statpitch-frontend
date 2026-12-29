@@ -86,6 +86,9 @@ src/
 - **Error copy comes from the API.** Every 4xx carries a `detail` written in
   the second person. `describeError` prefers it; only a timeout and a rate
   limit are worded here, because neither is something `detail` can say.
+- **The track record is half public.** `/performance` is open to everyone and holds
+  totals only. The settled bets below it are Pro, and are not even asked for
+  until somebody is signed in.
 - **The CSRF token lives in memory.** Both cookies involved are unreadable to
   the page, so the token is taken from whichever account response last carried
   one. A stale token is refreshed from `/accounts/me` and the request retried

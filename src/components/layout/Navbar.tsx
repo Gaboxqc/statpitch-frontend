@@ -8,7 +8,7 @@ import { TIER_LABELS } from '../../constants/tiers'
 
 /**
  * The app's pages are for somebody signed in; a visitor has the home page,
- * which explains them, and pricing. Offering a visitor a link to a page that
+ * which explains them, the public track record, and pricing. Offering a visitor a link to a page that
  * only sends them to sign in would be a detour dressed as a destination.
  */
 const SIGNED_IN = [
@@ -16,7 +16,10 @@ const SIGNED_IN = [
   { to: '/bets', label: 'Today\u2019s picks', end: false },
   { to: '/track-record', label: 'Track record', end: false },
 ]
-const SIGNED_OUT = [{ to: '/', label: 'Home', end: true }]
+const SIGNED_OUT = [
+  { to: '/', label: 'Home', end: true },
+  { to: '/track-record', label: 'Track record', end: false },
+]
 
 const pill = 'rounded-full px-3 py-1.5 text-sm transition-colors duration-200'
 const pillOn = 'bg-secondary text-ink'
