@@ -230,6 +230,19 @@ describe('MatchCard across the payload shapes', () => {
     expect(within(card()).getByText(/^Won$|^Lost$/)).toBeInTheDocument()
   })
 
+  // Both layouts are in the page, and the stylesheet keeps one: beside the
+  // verdict from `lg` up, under the teams below it.
+  it('shows the chances once at every screen width', () => {
+    renderWithQuery(<MatchCard prediction={fixtureFixture} />)
+
+    const rows = within(card())
+      .getAllByText('Draw', { selector: 'p.eyebrow' })
+      .map((label) => label.parentElement?.parentElement)
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toHaveClass('hidden', 'lg:flex')
+    expect(rows[1]).toHaveClass('grid', 'lg:hidden')
+  })
+
   it('keeps the full card intact', () => {
     renderWithQuery(<MatchCard prediction={fixtureFixture} />)
 

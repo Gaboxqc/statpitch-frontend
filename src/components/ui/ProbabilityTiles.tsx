@@ -8,7 +8,7 @@ const VARIANTS = {
     tile: 'flex flex-col justify-center items-center h-14 w-14 border rounded-md text-xs',
   },
   wide: {
-    wrapper: 'grid grid-cols-3 gap-4 w-full lg:hidden',
+    wrapper: 'grid grid-cols-3 gap-4 w-full',
     tile: 'flex justify-center gap-2 border rounded-md px-8 py-3',
   },
 }

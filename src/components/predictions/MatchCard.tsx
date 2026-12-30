@@ -282,7 +282,13 @@ function MatchCard({
       </div>
 
       {predicted && view.winner && (
-        <ProbabilityTiles prediction={predicted} winner={view.winner} variant={'wide'} />
+        // From `lg` up the compact tiles beside the verdict say the same thing.
+        <ProbabilityTiles
+          prediction={predicted}
+          winner={view.winner}
+          variant={'wide'}
+          className={'lg:hidden'}
+        />
       )}
 
       <FixtureDetail id={marketsId} fixture={prediction} isOpened={isOpened} />
