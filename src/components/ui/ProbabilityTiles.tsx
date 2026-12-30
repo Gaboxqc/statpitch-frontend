@@ -8,8 +8,10 @@ const VARIANTS = {
     tile: 'flex flex-col justify-center items-center h-14 w-14 border rounded-md text-xs',
   },
   wide: {
-    wrapper: 'grid grid-cols-3 gap-4 w-full',
-    tile: 'flex justify-center gap-2 border rounded-md px-8 py-3',
+    wrapper: 'grid grid-cols-3 gap-2 w-full sm:gap-4',
+    // A third of a phone is narrower than the label and the figure side by side,
+    // so below `sm` they stack, as they do in the compact tiles.
+    tile: 'flex flex-col items-center gap-1 border rounded-md px-1 py-3 sm:flex-row sm:items-stretch sm:justify-center sm:gap-2 sm:px-8',
   },
 }
 
