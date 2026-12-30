@@ -4,7 +4,8 @@ import CorrectScores from './CorrectScores'
 import ExplanationBreakdown from './ExplanationBreakdown'
 import FixtureMeta from './FixtureMeta'
 import FinalScore from './FinalScore'
-import { hasFullDetail } from '../../utils/entitlement'
+import WrittenExplanation from './WrittenExplanation'
+import { hasFullDetail, hasProbabilities } from '../../utils/entitlement'
 import { BAND_STYLE } from '../../utils/confidence'
 import type { Confidence, Fixture } from '../../types/api'
 
@@ -62,6 +63,10 @@ function FixtureDetail({ fixture, isOpened, id }: FixtureDetailProps) {
           <FinalScore fixture={fixture} variant={'full'} />
         </div>
       )}
+
+      {/* First, because it answers what a reader opens the panel for. It repeats
+          the chances, so it is there exactly when they are. */}
+      {hasProbabilities(fixture) && <WrittenExplanation fixture={fixture} />}
 
       <div className={`grid grid-cols-1 gap-8 mt-8 ${full ? 'lg:grid-cols-2' : ''}`}>
         {full && (
