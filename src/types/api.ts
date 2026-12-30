@@ -256,6 +256,14 @@ export interface FreeFixture extends TeaserFixture {
   home_win_prob: number
   draw_prob: number
   away_win_prob: number
+
+  /**
+   * Why the model prefers an outcome, as plain text. Null or absent when there is
+   * none, such as before the API that sends it is live. Never render it as HTML.
+   */
+  explanation_text?: string | null
+  /** `llm` when an AI model wrote it, which the page has to say. */
+  explanation_source?: 'llm' | 'template' | null
 }
 
 /**
