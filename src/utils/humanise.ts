@@ -7,37 +7,15 @@ export function humanise(value: string): string {
 }
 
 /**
- * The model's feature names, in the language a reader would use. Anything not
- * listed falls back to {@link humanise}, so a feature added upstream still
- * renders rather than disappearing.
+ * What a reason is about, in the language a reader would use. Anything not listed
+ * falls back to {@link humanise}, so a signal added upstream still renders.
  */
-const FEATURE_LABELS: Record<string, string> = {
-  elo_diff: 'Elo difference',
-  home_elo: 'Home Elo',
-  away_elo: 'Away Elo',
-  home_rest_days: 'Home rest days',
-  away_rest_days: 'Away rest days',
-  home_venue_scored_10: 'Home scoring form, last 10',
-  home_venue_conceded_10: 'Home defensive form, last 10',
-  away_venue_scored_10: 'Away scoring form, last 10',
-  away_venue_conceded_10: 'Away defensive form, last 10',
-  h2h_matches: 'Head-to-head history',
-  home_matches_played: 'Home matches played',
-  away_matches_played: 'Away matches played',
-  other: 'Everything else',
-}
-
-export function featureLabel(feature: string): string {
-  return FEATURE_LABELS[feature] ?? humanise(feature)
-}
-
-/** What a reason is about. The same things the written explanation may name. */
 const SIGNAL_LABELS: Record<string, string> = {
   home_advantage: 'Playing at home',
   goals: 'Goals scored and conceded',
   odds: 'Bookmakers’ odds in past matches',
   shots: 'Shots on target',
-  xg: 'Expected goals (xG)',
+  xg: 'Expected goals (xG) in past matches',
   elo: 'Club Elo rating',
   rest: 'Rest between matches',
   other: 'Everything else',

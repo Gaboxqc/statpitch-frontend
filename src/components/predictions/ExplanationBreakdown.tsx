@@ -24,7 +24,7 @@ function ReasonRow({
   return (
     /* Below `sm` the label takes its own line, so it never has to be cut. */
     <li className={'flex flex-col gap-1 text-xs sm:flex-row sm:items-center sm:gap-2'}>
-      <span className={'text-ink-muted sm:w-52 sm:shrink-0'}>{signalLabel(reason.signal)}</span>
+      <span className={'text-ink-muted sm:w-60 sm:shrink-0'}>{signalLabel(reason.signal)}</span>
 
       <span className={'flex items-center gap-2 sm:contents'}>
         <span className={'relative h-3 min-w-16 flex-1'}>
@@ -42,8 +42,7 @@ function ReasonRow({
         <span
           className={`numeric w-14 shrink-0 text-right ${home ? 'text-primary' : 'text-chart-2'}`}
         >
-          <span className={'sr-only'}>helps {club} </span>
-          &times;{formatDecimal(reason.multiplier)}
+          <span className={'sr-only'}>helps {club}</span> &times;{formatDecimal(reason.multiplier)}
         </span>
       </span>
     </li>
@@ -78,7 +77,7 @@ function ExplanationBreakdown({ explanation, homeTeam, awayTeam }: ExplanationBr
 
       {/* Lines up with the bars below: the same label column, gap and figure column. */}
       <div aria-hidden={true} className={'flex items-center gap-2 text-xs font-medium'}>
-        <span className={'hidden sm:block sm:w-52 sm:shrink-0'} />
+        <span className={'hidden sm:block sm:w-60 sm:shrink-0'} />
         <span className={'flex min-w-0 flex-1 justify-between gap-4'}>
           <span className={'min-w-0 truncate text-primary'}>&larr; helps {clubs.home}</span>
           <span className={'min-w-0 truncate text-right text-chart-2'}>

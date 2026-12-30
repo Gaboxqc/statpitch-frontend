@@ -38,13 +38,12 @@ describe('FixtureDetail', () => {
     expect(screen.getByText(/not one with no chance/i)).toBeInTheDocument()
   })
 
-  it('shows the model attribution for both sides', () => {
+  it('shows the reasons for the prediction', () => {
     renderDetail(fixtureFixture)
 
     expect(screen.getByRole('heading', { name: /what drove this prediction/i })).toBeInTheDocument()
-    // Named, not left as the raw snake_case feature key.
-    expect(screen.getAllByText('Elo difference').length).toBe(2)
-    expect(screen.getByText('Home rest days')).toBeInTheDocument()
+    // Named, not left as the raw snake_case key.
+    expect(screen.getByText('Playing at home')).toBeInTheDocument()
     expect(screen.getByText('Everything else')).toBeInTheDocument()
   })
 

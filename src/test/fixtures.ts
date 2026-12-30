@@ -174,6 +174,13 @@ export const fixtureFixture: FullFixture = {
     { home: 1, away: 1, probability: 0.08253375565471507 },
   ],
   explanation: {
+    reasons: [
+      { signal: 'odds', favours: 'home', multiplier: 1.587 },
+      { signal: 'home_advantage', favours: 'home', multiplier: 1.185 },
+      { signal: 'goals', favours: 'away', multiplier: 1.064 },
+      { signal: 'other', favours: 'home', multiplier: 1.013 },
+    ],
+    // Still sent, and no longer drawn: these are measured from zero.
     units:
       'Contributions are additive in log goal-rate and multiplicative on goals: +0.31 multiplies the rate by e^0.31.',
     home: [
